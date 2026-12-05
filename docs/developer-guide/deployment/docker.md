@@ -89,7 +89,7 @@ docker run -p 8080:8080 \
   -e DB_HOST=your-db-host -e DB_PASSWORD=secret \
   -e ENCRYPTION_KEY="$(openssl rand -base64 24 | cut -c1-32)" \
   -e FRONTEND_BASE_URL=https://vibexp.example.com \
-  ghcr.io/vibexp/vibexp:0.15.0
+  ghcr.io/vibexp/vibexp:0.19.0
 ```
 
 The baked `FRONTEND_BASE_URL` defaults to **empty** (fail-closed: the dev-login
@@ -131,16 +131,18 @@ The named `pgdata` volume holds the database. It **survives**
 Both services share a single user-defined bridge network named `vibexp`, so they
 reach each other by service name (the app connects to `postgres:5432`).
 
-## Optional: GCS emulator for attachments
+## Optional: file attachments
 
-The compose file ships a commented-out `gcs` service
-(`fsouza/fake-gcs-server`) for persistent file attachments. To enable uploads:
+Attachments need an object store. The compose file ships three commented-out
+options on the `app` service:
 
-1. Uncomment the `gcs` service and its `gcsdata` volume.
-2. Uncomment `STORAGE_EMULATOR_HOST` and `GCS_RESOURCE_ATTACHMENTS_BUCKET` on the
-   `app` service.
+| Option | Set |
+| --- | --- |
+| Local filesystem (simplest) | `STORAGE_BACKEND=filesystem`, `STORAGE_FS_ROOT_DIR`, plus the `attachmentdata` volume mount. |
+| MinIO or another S3-compatible store | `STORAGE_BACKEND=s3`, `GCS_RESOURCE_ATTACHMENTS_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PATH_STYLE=true` for MinIO. Enable the commented `minio` and `createbucket` services to run MinIO alongside. |
+| Google Cloud Storage | `GCS_RESOURCE_ATTACHMENTS_BUCKET` (plus `STORAGE_EMULATOR_HOST` for an emulator), with `STORAGE_BACKEND` unset. |
 
-Without it, attachment uploads are disabled.
+Without a store, attachment uploads are disabled.
 
 ## Lifecycle
 

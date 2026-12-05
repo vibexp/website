@@ -13,7 +13,7 @@ spec-first workflow see [API & OpenAPI](api-and-openapi.md).
 
 | Concern | Technology |
 | --- | --- |
-| Language / toolchain | Go `1.25.12` (pinned via `GOTOOLCHAIN`) |
+| Language / toolchain | Go `1.26.11` (pinned via `GOTOOLCHAIN`) |
 | Entrypoint / CLI | [cobra](https://github.com/spf13/cobra) |
 | HTTP router | [chi v5](https://github.com/go-chi/chi) |
 | Database | PostgreSQL + [pgvector](https://github.com/pgvector/pgvector) |
@@ -54,8 +54,9 @@ cmd/                 cobra entrypoint, wires up and starts the server
 ```text
 internal/
   auth/            identity-provider registry (idp/), session cookies (session/),
-                   embedded OAuth 2.1 AS (oauthserver/), JWT verification
-                   (authkit/, mcptoken/)
+                   password hashing + policy (password/), OIDC role mapping
+                   (rolemapping/), embedded OAuth 2.1 AS (oauthserver/), JWT
+                   verification (authkit/, mcptoken/)
   authz/           pure team RBAC permission matrix (owner/admin/member);
                    single source of truth consumed by services
   cache/           in-process / shared caching helpers
@@ -74,7 +75,7 @@ internal/
   server/          chi router, middleware, generated handlers
   services/        business logic interfaces + implementations
   specconformance/ tests that the running server matches the OpenAPI spec
-  storage/         attachment storage (GCS)
+  storage/         attachment storage (GCS, S3-compatible, local filesystem)
   testutils/       shared test helpers
   utils/           small shared helpers
 ```

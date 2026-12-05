@@ -91,6 +91,8 @@ export const PAGES = [
     description: "Team-visible threaded comments on artifacts, memories, prompts, and blueprints, so your team can discuss a resource right where it lives." },
   { file: "user-guide/resource-locking.md", slug: "user-guide/resource-locking", label: "Resource locking", group: "user",
     description: "Lock a prompt, blueprint, or artifact so it cannot be deleted, renamed, or re-filed while its content stays editable. This page covers who can unlock, which fields a lock freezes, and how AI agents and the API see locks." },
+  { file: "user-guide/knowledge-pulse.md", slug: "user-guide/knowledge-pulse", label: "Knowledge Pulse", group: "user",
+    description: "A live view of your team's people and AI agents reading, writing and linking the shared brain, with daily activity stats." },
   { file: "user-guide/resource-access-analytics.md", slug: "user-guide/resource-access-analytics", label: "Access Analytics", group: "user",
     description: "See how often each resource is read and where those reads come from, with a compact Access activity chart on every resource detail page." },
   { file: "user-guide/search.md", slug: "user-guide/search", label: "Search Settings", group: "user",

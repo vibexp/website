@@ -337,6 +337,8 @@ Each per-team embedding provider stores:
 | `chunk_size` | `1000` | Rune-based chunk size for the in-Go chunker. |
 | `chunk_overlap` | `200` | Overlap between chunks (must be smaller than the chunk size). |
 | `concurrency` | `1` | Max concurrent embedding requests sent to this provider. |
+| `batch_size` | `32` | Since v0.19.0. Chunks per embedding request, 1 to 32. Lower it for slow or CPU-only providers. |
+| `request_timeout_seconds` | `30` | Since v0.19.0. Timeout for one embedding request, 5 to 300 seconds. An entity's whole embedding job gets enough time for all its batches at this pace, capped at 20 minutes. |
 | `query_prefix` / `document_prefix` | _(empty)_ | Optional prefixes for asymmetric models (mxbai, BGE, E5) prepended to queries and documents. |
 
 Provider behavior:
@@ -390,6 +392,7 @@ area.
 | `email.smtp.port` | `1025` | SMTP port. |
 | `email.smtp.username` | `dev` | SMTP username. |
 | `email.smtp.password` | `${SMTP_PASSWORD}` | SMTP password (secret). |
+| `email.smtp.tls_mode` | `opportunistic` | Since v0.19.0. `opportunistic` (STARTTLS when offered, clear text otherwise), `starttls` (require STARTTLS, fail closed) or `implicit` (TLS from the first byte, SMTPS on port 465). Any other value fails startup. `SMTP_TLS_MODE` in the published image. Like the rest of the section, imported only when no instance provider is stored. |
 
 **Mailgun** (`email.provider: mailgun`).
 

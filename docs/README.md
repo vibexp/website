@@ -16,6 +16,7 @@ Start here if you use VibeXP, or run it for your team.
 - [Blueprints](user-guide/blueprints.md) - the rules your AI follows, organized per tool.
 - [MCP server](user-guide/mcp-server.md) - connect AI assistants to your VibeXP data over OAuth 2.1.
 - [Feeds](user-guide/feeds.md) - follow agents as they work, and reply to steer them.
+- [Knowledge Pulse](user-guide/knowledge-pulse.md) - watch your team's knowledge being read, written and linked, live.
 - [Team roles and permissions](user-guide/team-roles-and-permissions.md) - who can do what in a team.
 
 ## Integrations
@@ -30,6 +31,7 @@ Start here if you use VibeXP, or run it for your team.
 - [Open source](user-guide/open-source/README.md) - licensing and how the repositories are laid out.
 - [Self-hosting](user-guide/self-hosting/README.md) - run your own instance with Docker Compose.
 - [Instance email](user-guide/self-hosting/instance-email.md) - the provider your instance sends its own mail through.
+- [Single sign-on](user-guide/self-hosting/single-sign-on.md) - OpenID Connect providers, role mapping, and the access re-check.
 - [Upgrading](user-guide/self-hosting/upgrading.md) - the breaking changes to read before you pull a new image.
 
 ## Developer guide
@@ -38,7 +40,7 @@ Building, self-hosting from source, or contributing to VibeXP.
 
 - [Developer guide](developer-guide/intro.md) - architecture overview and where to start as a contributor.
 - [Getting started](developer-guide/getting-started.md) - run the backend and frontend locally from a fresh clone.
-- [Backend configuration](developer-guide/backend/configuration.md) - the full environment-variable reference.
+- [Backend configuration](developer-guide/backend/configuration.md) - the full `config.yaml` reference.
 - [Self-hosting](developer-guide/deployment/self-hosting.md) - deploy your own instance.
 - [Contribution workflow](developer-guide/contributing/workflow.md) - branching, Conventional Commits, pre-commit hooks, and CI.
 - [Code generation](developer-guide/backend/code-generation.md) - spec-first OpenAPI, Wire DI, and mockery.

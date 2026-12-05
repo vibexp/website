@@ -7,7 +7,9 @@ lives in `internal/auth`, split into focused subpackages:
 | Package | Role |
 | --- | --- |
 | `internal/auth/idp` | Identity-provider registry and the Google / GitHub / generic-OIDC web-login providers. |
-| `internal/auth/session` | The encrypted `vx_session` cookie. |
+| `internal/auth/session` | The encrypted `vx_session` cookie, which names a server-side session row. |
+| `internal/auth/password` | argon2id password hashing and the password policy. |
+| `internal/auth/rolemapping` | Evaluates an OIDC provider's role mapping: whether the verified claims carry a value that makes the user an instance admin. |
 | `internal/auth/oauthserver` | The embedded OAuth 2.1 Authorization Server (built on [ory/fosite](https://github.com/ory/fosite)). |
 | `internal/auth/authkit` | The shared JWT verifier behind both bearer-token surfaces. |
 | `internal/auth/mcptoken` | Adapts `authkit` to the MCP SDK's token-verifier contract. |
@@ -77,6 +79,31 @@ mode). Generate a production value with:
 openssl rand -hex 32
 ```
 
+### Server-side sessions (v0.19.0)
+
+Since v0.19.0 sessions are stored server-side:
+
+- The cookie carries an opaque random session id plus non-secret claims (user,
+  provider, sign-in method and time, session epoch). The identity provider's
+  access and refresh tokens live in the session's row in the `sessions` table,
+  encrypted with `security.encryption_key`. The table stores only the SHA-256
+  of the id.
+- Signing out (`POST /api/v1/auth/logout`) deletes the row, so no copy of the
+  cookie authenticates again, then revokes the provider's refresh token at the
+  issuer, best effort.
+- An hourly sweep (also run once at startup) deletes expired rows.
+- A session without a refresh token (password, dev login, GitHub) is sliding:
+  it stays valid 30 days after its last re-issue. A session with a refresh
+  token is re-checked against its provider when its access token expires or
+  after `auth.session_recheck_interval` (default `15m`), whichever comes first.
+  A refused refresh ends the session; a successful one re-applies the
+  provider's role mapping.
+- A row whose tokens no longer decrypt counts as missing, so rotating
+  `security.encryption_key` ends those sessions.
+
+See [Single Sign-On](../../user-guide/self-hosting/single-sign-on.md#access-re-check)
+for the operator view.
+
 ## Dev login bypass
 
 For local development, set `auth.dev_login_enabled: true` to enable
@@ -115,9 +142,13 @@ it is only imported at startup while no allowlist is stored.
 
 ## Instance admins
 
-An instance admin is either a **root admin**, listed in `auth.instance_admins`
-(matched case-insensitively), or an admin **granted in the database** by a root
-admin. Both are exposed as `is_instance_admin` on `GET /api/v1/auth/me` and
+An instance admin is a **root admin**, listed in `auth.instance_admins`
+(matched case-insensitively), an admin **granted in the database** by a root
+admin, or (since v0.19.0) a **provider-sourced admin**: a user whose last
+sign-in or session refresh through an OIDC provider carried one of that
+provider's `admin_values` in its `roles_claim`. A provider-sourced admin holds
+no root powers, grants nothing while the provider is disabled, and changes only
+through the role mapping, never by a manual grant or revoke. Both are exposed as `is_instance_admin` on `GET /api/v1/auth/me` and
 unlock the `/api/v1/admin` portal, which is guarded by instance-admin
 middleware; `is_root_instance_admin` on the same response marks a root admin.
 Only a root admin may grant or revoke the role, and a root admin cannot be

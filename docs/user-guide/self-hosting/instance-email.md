@@ -93,6 +93,26 @@ use **Remove configuration** and then save it again without a password. Simply
 clearing the field does not do it: on a save from SMTP to SMTP a blank password
 keeps the stored one.
 
+## SMTP TLS mode
+
+Since v0.19.0 an SMTP provider has a **TLS mode**, `tls_mode`, which decides how
+the connection is secured:
+
+| Mode | Behavior |
+| --- | --- |
+| `opportunistic` (default) | Upgrades with STARTTLS when the server offers it, otherwise sends in clear text. This is how every SMTP provider worked before v0.19.0. |
+| `starttls` | Requires STARTTLS. A server that does not offer it fails the send instead of falling back to clear text. |
+| `implicit` | Speaks TLS from the first byte (SMTPS, usually port 465). |
+
+In every mode the server certificate is verified and TLS 1.2 is the minimum.
+
+The admin page has **no TLS mode field** yet. Set it through the
+[API](#api) as `settings.smtp.tls_mode` on `PUT`, or, on a fresh instance, through
+`email.smtp.tls_mode` (`SMTP_TLS_MODE` in the published image), which the
+first-start import copies into the database. A save from the admin page sends no
+TLS mode, so it stores `opportunistic`: after such a save, set the mode again
+through the API.
+
 ## Send a test email
 
 **Send test email** sends a real message and reports the outcome without

@@ -73,3 +73,9 @@ The provider is a singleton sub-resource of the team, available under both
 
 Reads are visible to every team member; writes and the test send require
 Owner or Admin.
+
+An SMTP provider also takes `settings.smtp.tls_mode` (since v0.19.0):
+`opportunistic` (the default), `starttls` (require STARTTLS, fail the send
+otherwise) or `implicit` (SMTPS, usually port 465). The settings page has no
+field for it, and a save from the page stores `opportunistic`. See
+[SMTP TLS mode](../self-hosting/instance-email.md#smtp-tls-mode).

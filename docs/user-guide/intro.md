@@ -51,6 +51,7 @@ Explore our feature documentation to learn more:
 - [Memory](memory.md) - Persistent AI context
 - [Feeds](feeds.md) - Asynchronous collaboration with AI agents
 - [Comments](comments.md) - Team-visible discussion on your resources
+- [Knowledge Pulse](knowledge-pulse.md) - Watch your team's knowledge being read, written and linked live
 - [Team Roles & Permissions](team-roles-and-permissions.md) - Who can do what in a team
 - [MCP Server](mcp-server.md) - Tool integration
 - [AI Agents](ai-agents.md) - Agent automation

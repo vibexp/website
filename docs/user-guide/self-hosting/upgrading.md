@@ -16,14 +16,14 @@ The bundled `docker-compose.yml` tracks `latest`. Pin to `X.Y.Z` instead if you
 want upgrades to be a deliberate step:
 
 ```yaml
-image: ghcr.io/vibexp/vibexp:0.18.0
+image: ghcr.io/vibexp/vibexp:0.19.0
 ```
 
 **Patch releases are supported on the newest minor line only.** Now that
-`0.18.0` has shipped, fixes go to `0.18.x`, not `0.17.x`. To stay on a supported
+`0.19.0` has shipped, fixes go to `0.19.x`, not `0.18.x`. To stay on a supported
 version, follow the newest minor.
 
-A patch release (`0.18.0` to `0.18.1`) contains bug fixes and security fixes
+A patch release (`0.19.0` to `0.19.1`) contains bug fixes and security fixes
 only. It never adds a database migration and never changes the API, so it is
 always a straight image bump with no action on your side. Anything that needs a
 schema or API change ships as a minor release and appears below if it requires
@@ -38,15 +38,15 @@ in between.
 
 ### Server-side sessions and single sign-on (v0.19.0)
 
-This release (expected as v0.19.0) adds [single sign-on](single-sign-on.md) features: instance admins from an OpenID Connect provider's role mapping, and a periodic re-check of signed-in sessions against the provider. **Its defaults need no action**: no provider has a role mapping until an admin sets one. Four things change at the upgrade itself.
+v0.19.0 adds [single sign-on](single-sign-on.md) features: instance admins from an OpenID Connect provider's role mapping, and a periodic re-check of signed-in sessions against the provider. **Its defaults need no action**: no provider has a role mapping until an admin sets one. Four things change at the upgrade itself.
 
-**Sessions are stored server-side, and nobody is signed out.** The first start runs migrations `024` to `026`; `026_sessions` adds a `sessions` table. The `vx_session` cookie now carries only a random session id, and the identity provider's access and refresh tokens move into that table, encrypted with `ENCRYPTION_KEY`. A cookie from before the upgrade is converted on its first request, so people stay signed in. Signing out now deletes the stored session, so a copy of the cookie stops working too.
+**Sessions are stored server-side, and nobody is signed out.** The first start runs one migration, `024_consolidated`, which adds the role-mapping columns, the `instance_provider_admins` table and a `sessions` table. The `vx_session` cookie now carries only a random session id, and the identity provider's access and refresh tokens move into that table, encrypted with `ENCRYPTION_KEY`. A cookie from before the upgrade is converted on its first request, so people stay signed in. Signing out now deletes the stored session, so a copy of the cookie stops working too.
 
 **Rotating `ENCRYPTION_KEY` now ends sessions.** The stored tokens no longer decrypt after a key change, so every session that holds identity-provider tokens answers 401 and its user signs in again. Plan a key rotation as a sign-out of those users.
 
 **OpenID Connect sessions are re-checked.** VibeXP now requests `offline_access` from an OpenID Connect provider that lists it in its discovery document, and refreshes the session at least every `auth.session_recheck_interval` (default `15m`, `AUTH_SESSION_RECHECK_INTERVAL` in the published image). A provider that refuses the refresh ends the session. A session that signed in before the upgrade without a refresh token is re-checked only after its next sign-in. See [Access re-check](single-sign-on.md#access-re-check).
 
-**A sign-in in progress during the upgrade fails once.** Every sign-in now sends PKCE and a `nonce`, and a sign-in started on the old version cannot complete on the new one. Starting it again works. Generic OpenID Connect providers no longer receive `access_type=offline`; only Google does.
+**A sign-in in progress during the upgrade fails once.** Every sign-in now sends PKCE and a `nonce`, and a sign-in started on the old version cannot complete on the new one. Starting it again works. Generic OpenID Connect providers no longer receive `access_type=offline`; only Google does. A provider that rejects PKCE now fails every sign-in, so check that yours supports it (every standards-compliant issuer does).
 
 ### Audit log (v0.17.0)
 
@@ -477,7 +477,7 @@ under **Settings** → **Email**: see [Instance Email](instance-email.md). The
 image are **deprecated**:
 
 `EMAIL_PROVIDER`, `EMAIL_FROM_ADDRESS`, `SMTP_HOST`, `SMTP_PORT`,
-`SMTP_USERNAME`, `SMTP_PASSWORD`, `MAILGUN_BASE_URL`, `MAILGUN_DOMAIN`,
+`SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_TLS_MODE` (added in v0.19.0), `MAILGUN_BASE_URL`, `MAILGUN_DOMAIN`,
 `MAILGUN_SENDING_KEY`, `POSTMARK_SERVER_TOKEN`, `SENDGRID_API_KEY`.
 
 `email.contact_recipient_address` and `email.postmark.message_stream` have no

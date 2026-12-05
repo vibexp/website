@@ -78,7 +78,7 @@ the exact versions:
 
 | Tool | Pinned version |
 | --- | --- |
-| Go toolchain | `go1.25.12` (`GOTOOLCHAIN` in the Makefile) |
+| Go toolchain | `go1.26.11` (`GOTOOLCHAIN` in the Makefile) |
 | golangci-lint | `v2.12.2` |
 | gosec | `v2.28.0` |
 | govulncheck | `v1.6.0` |
@@ -99,8 +99,9 @@ fanned out into parallel jobs (#638). Its jobs:
 | --- | --- |
 | `changes` | Path filter (`dorny/paths-filter`) that decides which downstream jobs run. |
 | `migrations` | PR-only duplicate-migration gate (merge mode against the branch the PR targets); skipped when the PR carries the `migration-renumbering` label. |
+| `workflows` | Lints the GitHub Actions workflows with actionlint (`make lint-workflows`), when workflows change and on every push. |
 | `unit` | Backend build plus the **untagged** test suite (whole module, no Postgres), with coverage. Also gates the config-schema, Wire, and mock drift checks. |
-| `integration` | The `integration`-tagged tests only (`internal/repositories/postgres`, `internal/scheduler`, and `internal/services/projectmigration`, pinned in the Makefile) against a `pgvector` Postgres service container, with coverage. |
+| `integration` | The `integration`-tagged tests only (`cmd`, `internal/repositories/postgres`, `internal/scheduler`, and `internal/services/projectmigration`, pinned in the Makefile) against a `pgvector` Postgres service container, with coverage. |
 | `security` | `govulncheck` + `gosec` (split out of the test job in #638). |
 | `lint` | Backend `golangci-lint`. |
 | `openapi` | OpenAPI validation plus the embedded-bundle and strict-server drift checks. |
@@ -116,20 +117,26 @@ cache on every Go job; the `unit` job is the sole saver (on pushes to `main`
 and on a total cache miss).
 
 The `go-version` in this workflow must stay in sync with `GO_VERSION`
-(`1.25.12`) in the `Makefile`.
+(`1.26.11`) in the `Makefile`.
 
 The **SonarCloud quality gate is blocking** (since #371/#397): a red gate fails
 CI. Coverage artifacts from both the backend and frontend test jobs feed the
 scanner.
 
-### `ci-e2e.yml` (on-demand)
+### `ci-e2e.yml`
 
-The production-like end-to-end suite (Playwright) is **not** wired to PRs — it
-builds the combined image from source and boots a full stack (Postgres +
-fake-gcs + the backend serving the embedded SPA), which is too heavy to gate
-every PR. Run it manually via `workflow_dispatch` (Actions tab, or
-`gh workflow run ci-e2e.yml -f branch=<ref>`) against any branch. It delegates
-to `make e2e`, so a green run there means the same `make e2e` is green locally.
+The production-like end-to-end suite (Playwright) builds the combined image
+from source and boots a full stack. It runs in tiers:
+
+- **Pull requests** touching the app or the e2e stack run the `smoke` project
+  only.
+- **Pushes to `main`** run the full suite.
+- **`workflow_dispatch`** (Actions tab, or
+  `gh workflow run ci-e2e.yml -f branch=<ref>`) runs the full suite against any
+  branch, tag or SHA.
+
+Every lane delegates to `make e2e`, so a green run there means the same
+`make e2e` is green locally.
 
 ## Releases
 

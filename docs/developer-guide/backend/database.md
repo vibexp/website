@@ -51,7 +51,10 @@ v0.14.0), `019_consolidated` (instance email, search, AI summary and auth
 settings, team statuses, resource locks, v0.15.0), `020` (instance site info)
 and `021` (privacy URL moved to site info, v0.15.0), `022_consolidated`
 (resource write events, user identities and email and password sign-in,
-v0.16.0), and `023_consolidated` (the audit log and its settings, v0.17.0). A
+v0.16.0), `023_consolidated` (the audit log and its settings, v0.17.0), and
+`024_consolidated` (OIDC provider role mapping, provider-sourced instance
+admins, server-side sessions, and per-provider embedding batch size and request
+timeout, v0.19.0; v0.18.0 shipped no migration). A
 pre-existing
 pre-v0.3.0 database must be stamped to the matching version so the
 consolidated files are never re-run against a populated schema.
@@ -92,6 +95,7 @@ The current set (`.up.sql` shown; each has a matching `.down.sql`):
 021_move_privacy_url_to_site_info.up.sql
 022_consolidated.up.sql
 023_consolidated.up.sql
+024_consolidated.up.sql
 ```
 
 `NNN` is a zero-padded, strictly increasing sequence number. Every `.up.sql` must
@@ -133,8 +137,7 @@ to `embedding_providers` for asymmetric embedding models.
 
 ## Validating migrations
 
-The CI and pre-commit hooks check that migrations are well-formed. Run the same
-check locally:
+CI checks that migrations are well-formed. Run the same check locally:
 
 ```bash
 make backend-check-migrations
@@ -151,12 +154,12 @@ deliberate renumberings such as post-release consolidations.
 ## Adding a migration
 
 1. Pick the next sequence number (one higher than the current maximum; with
-   `012` as the newest shipped migration, the next one is `013`).
+   `024` as the newest shipped migration, the next one is `025`).
 2. Create both files:
 
    ```bash
-   touch backend/migrations/013_add_widgets_table.up.sql
-   touch backend/migrations/013_add_widgets_table.down.sql
+   touch backend/migrations/025_add_widgets_table.up.sql
+   touch backend/migrations/025_add_widgets_table.down.sql
    ```
 
 3. Write the forward schema change in `.up.sql` and the exact rollback in

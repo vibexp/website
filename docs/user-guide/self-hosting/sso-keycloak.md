@@ -20,7 +20,7 @@ Keycloak puts realm roles into the `realm_access.roles` claim. VibeXP reads the 
 
 Then create a realm role, for example `vibexp-admin`, and assign it to the users or groups who should be instance admins.
 
-To map **client roles** instead, use the claim `resource_access.<client-id>.roles` and turn on **Add to ID token** on the **client roles** mapper. To map **group membership**, add a **Group Membership** mapper with the claim name `groups`; with **Full group path** on, the values carry a leading slash, such as `/vibexp-admins`.
+To map **client roles** instead, use the claim `resource_access.<client-id>.roles` (this works only when the client ID contains no dot, because the claim path is split on every `.`) and turn on **Add to ID token** on the **client roles** mapper. To map **group membership**, add a **Group Membership** mapper with the claim name `groups`; with **Full group path** on, the values carry a leading slash, such as `/vibexp-admins`.
 
 ## 3. Add the provider in VibeXP
 

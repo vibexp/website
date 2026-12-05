@@ -45,6 +45,11 @@ An admin who holds the role through the role mapping opens the same portal as a 
 
 When a change would remove your own admin role, because the mapping is your only admin source, the page asks for confirmation first: **This removes your own admin access**. This applies to clearing the mapping, removing your matched value, disabling the provider and deleting it.
 
+When a change takes effect:
+
+- **Clearing the mapping, disabling the provider or deleting it** takes effect at once for every admin of that provider.
+- **Removing a value from Admin values** takes effect for each affected user at their next sign-in or [session re-check](#access-re-check), not on save.
+
 ## Admin sources
 
 The **Instance admins** card under **Settings** → **Authentication** labels every admin with where the role comes from:
@@ -55,7 +60,7 @@ The **Instance admins** card under **Settings** → **Authentication** labels ev
 | **Granted** | Granted by a root admin in the admin area. | A root admin, with **Remove**. |
 | **Identity provider** | The role mapping of the named provider, with the value that matched. | The identity provider or the role mapping. The row has no **Remove**: it reads "Managed by &lt;provider&gt;: change it at the identity provider or in the role mapping." |
 
-A user can hold more than one source. A user who is both granted and provider-sourced keeps **Remove** on the granted entry; removing it leaves the provider source in place.
+A user can hold more than one source. A user who is both granted and provider-sourced keeps **Remove** on the granted entry; removing it leaves the provider source in place. The reverse is refused: a user who already holds the role through a role mapping cannot also be granted it in the admin area.
 
 **Root admins are the break-glass path.** The role mapping never adds or removes a root admin, and nothing the identity provider does can revoke one. Keep at least one root admin in `auth.instance_admins`, so that a mistake in the identity provider or the mapping cannot lock every admin out. See [Instance Admin Portal](instance-admin.md) and [Lockout Recovery](lockout-recovery.md).
 
@@ -66,6 +71,8 @@ A session signed in through an OpenID Connect provider that issued a **refresh t
 - **The provider refuses the refresh** (the account was disabled, removed from the application, or its tokens were revoked): the session ends, the user is signed out on that request, and the event is recorded in the audit log as `auth.session.ended_by_provider`.
 - **The provider cannot be reached** (a network error, or a 5xx, 429 or 408 answer): the request gets a 503 with `Retry-After`, and the session is kept.
 - **The refresh succeeds**: the role mapping is applied again to the refreshed claims, so a promotion or demotion at the provider reaches VibeXP without a new sign-in.
+
+Disabling or deleting the provider in VibeXP ends its sessions the same way, at their next re-check.
 
 So access removed at the provider reaches VibeXP within `auth.session_recheck_interval`, at the user's next request after it. The default is `15m`; the value must be positive.
 

@@ -42,6 +42,8 @@ OpenAI, Ollama, LocalAI, vLLM, HuggingFace TEI, and similar.
 | Chunk size | 1000 | How much text goes into each embedding chunk. |
 | Chunk overlap | 200 | Overlap between chunks (must be smaller than the chunk size). |
 | Concurrency | 1 | Max concurrent embedding requests sent to this provider. |
+| Batch size | 32 | Chunks per embedding request, 1 to 32. Lower it for slow or CPU-only providers. |
+| Request timeout (seconds) | 30 | Time allowed per embedding request, 5 to 300. Raise it for slow or CPU-only providers. |
 | Query / document prefix | _(empty)_ | Optional instruction prefixes for asymmetric models (mxbai, BGE, E5). |
 
 3. Save. The provider is **validated on save**: VibeXP calls the endpoint and
@@ -61,10 +63,11 @@ content is embedded, pending, or failed. Two actions are available:
   is untouched; embeddings are rebuilt on the next processing pass.
 
 :::caution[Changing a provider re-embeds everything]
-Changing a provider's identity (endpoint or model) wipes that team's vectors
-and re-embeds all content, so the search index stays consistent. Expect a
-re-embedding pass after such a change. Editing only chunk sizing, concurrency,
-or prefixes fills gaps instead of wiping.
+Changing a provider's identity (base URL, provider type, model or document
+prefix) wipes that team's vectors and re-embeds all content, so the search
+index stays consistent. Expect a re-embedding pass after such a change.
+Editing only chunk sizing, concurrency, batch size, request timeout or the
+query prefix fills gaps instead of wiping.
 :::
 
 ### Without a provider
