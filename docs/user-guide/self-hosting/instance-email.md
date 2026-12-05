@@ -12,7 +12,7 @@ It carries:
 - the account emails of [password sign-in](password-sign-in.md): setup links, password reset links and password-change notices.
 
 :::note[Without a provider, addresses are verified only through sign-in providers]
-A password reset email goes only to an address that is verified, or to an account with no sign-in provider connected. On an instance without an email provider, an account's address is only ever verified through a sign-in provider that reports it verified: completing an emailed setup or reset link would also verify it, but that needs email, and no administrator action marks an address verified.
+A password reset email goes only to an address that is verified, or to an account with no sign-in provider connected. On an instance without an email provider, an account's address is only ever verified through a sign-in provider that reports it verified (or, for a root admin, through the setup page or the recovery command): completing an emailed setup or reset link would also verify it, but that needs email, and nothing in the admin area marks an address verified. The admin link dialogs then offer only **Show the link here**, so setup and reset links are handed over by hand: see [Email and Password Sign-In](password-sign-in.md#reset-or-remove-a-password).
 :::
 
 :::caution[Unconfigured instance mail is discarded, not queued]
@@ -92,6 +92,31 @@ To turn a stored, authenticated SMTP configuration into a credential-free one,
 use **Remove configuration** and then save it again without a password. Simply
 clearing the field does not do it: on a save from SMTP to SMTP a blank password
 keeps the stored one.
+
+## SMTP TLS mode
+
+Since v0.19.0 an SMTP provider has a **TLS mode**, `tls_mode`, which decides how
+the connection is secured:
+
+| Mode | Behavior |
+| --- | --- |
+| `opportunistic` (default) | Upgrades with STARTTLS when the server offers it, otherwise sends in clear text. This is how every SMTP provider worked before v0.19.0. |
+| `starttls` | Requires STARTTLS. A server that does not offer it fails the send instead of falling back to clear text. |
+| `implicit` | Speaks TLS from the first byte (SMTPS, usually port 465). |
+
+In every mode the server certificate is verified and TLS 1.2 is the minimum.
+
+The admin page has **no TLS mode field** yet. Set it in one of two ways:
+
+- **Through the [API](#api)**, as `settings.smtp.tls_mode` on `PUT`. This is the
+  only way on an instance that already has a provider stored, which includes
+  every instance upgraded to v0.19.0 with email configured.
+- **Through `email.smtp.tls_mode`** (`SMTP_TLS_MODE` in the published image),
+  which is copied into the database only while no instance provider is stored.
+  Once one is stored, the variable is ignored.
+
+A save from the admin page sends no TLS mode, so it stores `opportunistic`:
+after such a save, set the mode again through the API.
 
 ## Send a test email
 

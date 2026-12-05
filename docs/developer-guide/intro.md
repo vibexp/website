@@ -42,7 +42,8 @@ frontend/  Vite + React + TypeScript SPA
 
 Makefile             all dev/CI tasks (backend-*, frontend-*)
 docker-compose.yml   runs the PUBLISHED ghcr.io/vibexp/vibexp image + Postgres (self-host, NOT for dev)
-.github/workflows/   ci, ci-e2e, publish-api-client, release
+.github/workflows/   ci, ci-e2e, publish-api-client, release, pr-linked-issue,
+                     project-board, sonar-fork, stale
 ```
 
 :::note
@@ -56,7 +57,7 @@ repos under the [`vibexp` organization](https://github.com/vibexp).
 ### Backend (`backend/`)
 
 - **Go** REST API, module `github.com/vibexp/vibexp`. The toolchain is pinned to
-  **Go 1.25.12** (`GOTOOLCHAIN=go1.25.12` in the `Makefile`) so local builds
+  **Go 1.26.11** (`GOTOOLCHAIN=go1.26.11` in the `Makefile`) so local builds
   match CI exactly.
 - **Spec-first OpenAPI.** `backend/openapi.yaml` — bundled from `paths/` and
   `schemas/` — is the single source of truth. The strict server bindings, Wire
@@ -64,9 +65,10 @@ repos under the [`vibexp` organization](https://github.com/vibexp).
   regenerated via `make` (never hand-edited).
 - **PostgreSQL + pgvector** for storage and semantic search.
 - **MCP endpoint** so AI tools connect over the Model Context Protocol.
-- **Config-driven auth**: a provider registry (Google, GitHub, generic OIDC)
-  configured in `config.yaml`, plus an embedded OAuth 2.1 Authorization Server
-  for MCP tokens — with a dev-login bypass for local work.
+- **Database-driven auth**: a provider registry (Google, GitHub, generic OIDC)
+  stored in the database and managed in the admin area, server-side sessions,
+  optional OIDC role mapping for instance admins, plus an embedded OAuth 2.1
+  Authorization Server for MCP tokens, with a dev-login bypass for local work.
 
 ### Frontend (`frontend/`)
 

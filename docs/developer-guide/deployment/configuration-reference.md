@@ -52,7 +52,7 @@ local evaluation only.
 
 | Env var | `config.yaml` key | Why it matters |
 |---|---|---|
-| `ENCRYPTION_KEY` | `security.encryption_key` | Required. **Exactly 32 bytes** (AES-256). Generate: `openssl rand -base64 24 \| cut -c1-32`. |
+| `ENCRYPTION_KEY` | `security.encryption_key` | Required. **Exactly 32 bytes** (AES-256). Generate: `openssl rand -base64 24 \| cut -c1-32`. Since v0.19.0 it also encrypts the identity-provider tokens of stored sessions, so rotating it signs those users out. |
 | `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | `database.*` | PostgreSQL connection. Change `DB_PASSWORD` from the default; keep it in sync with Postgres `POSTGRES_PASSWORD`. |
 | `DB_SSLMODE` | `database.sslmode` | `disable` (default) or `require`. Set `require` for managed Postgres that mandates TLS. |
 | `SESSION_ENCRYPTION_KEY` | `auth.session_encryption_key` | 64 hex chars (32 bytes) backing the session cookie and OAuth state HMAC. Generate: `openssl rand -hex 32`. |
@@ -137,12 +137,13 @@ once a provider is, as described in the
 
 - **Semantic search** — embeddings run in-process; vector width is fixed at
   **1024**. Embedding providers are configured **per team in the app** (model,
-  chunk sizing, concurrency, and query/document prefixes included), not via
-  environment.
+  chunk sizing, concurrency, request batch size and timeout, and
+  query/document prefixes included), not via environment.
 - **Model providers**: per-team OpenAI-compatible LLM endpoints, also managed
   in the app with encrypted API keys.
-- **File attachments** — enable the GCS emulator service and the related `app`
-  variables. See [Docker & Compose](docker.md).
+- **File attachments**: pick an object store (local filesystem, S3-compatible
+  such as MinIO, or GCS) with `STORAGE_BACKEND` and its variables. See
+  [Docker & Compose](docker.md#optional-file-attachments).
 - **Scheduler**: the in-process loop for recurring work; today it runs
   freshness-rule evaluation. On by default. Set `SCHEDULER_ENABLED=false` to
   turn it off (freshness evaluation stops with it), and tune it with

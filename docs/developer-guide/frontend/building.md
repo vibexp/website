@@ -88,7 +88,7 @@ It is multi-stage:
    `VITE_RELEASE_DATE`. Branding/analytics are **not** build args — analytics
    is injected at runtime via `/config.js`, and branding is the instance's
    site info, set in the admin area.
-2. **Backend stage (`golang:1.25.12-alpine`).** Copies the backend source,
+2. **Backend stage (`golang:1.26.11-alpine`).** Copies the backend source,
    copies `frontend/dist` into `internal/server/dist`, and builds with
    `-tags embedfrontend`.
 3. **Runtime stage (`alpine:3.20`).** Copies the binary and migrations, bakes a

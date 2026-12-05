@@ -13,7 +13,7 @@ stack with Playwright (see below).
 make backend-test
 ```
 
-This runs `go test -race -v ./...` with a 60s timeout. The `-race` flag enables
+This runs `go test -race -v ./...` with a 300s timeout. The `-race` flag enables
 the data-race detector, so concurrency bugs surface in CI. Unit tests use the
 committed `mock_*.go` mocks rather than touching a database — see
 [Code Generation](code-generation.md#mockery-test-mocks)
@@ -29,9 +29,10 @@ Integration tests run against a **live Postgres** instance: locally via Docker
 Compose, in CI via a service container. They are gated behind the `integration`
 build tag, so the default `make backend-test` does not run them.
 
-Three packages carry integration-tagged files: the repository layer
-(`internal/repositories/postgres/...`), the scheduler (`internal/scheduler/...`),
-and the project-migration service (`internal/services/projectmigration/...`).
+Four packages carry integration-tagged files: the command package (`cmd/`),
+the repository layer (`internal/repositories/postgres/...`), the scheduler
+(`internal/scheduler/...`), and the project-migration service
+(`internal/services/projectmigration/...`).
 Note that `make backend-test-integration` above runs only the repository layer;
 `make backend-test-coverage-integration` runs the whole tagged set.
 
@@ -66,7 +67,10 @@ combined image (backend serving the embedded SPA) from source and boots it with
 Postgres, a fake-gcs emulator (plus a `gcs-init` bucket bootstrap), and an
 **a2a-test-agent** (a toy A2A agent built from `backend/cmd/a2a-test-agent/`,
 exposed to the suite via `E2E_A2A_AGENT_URL`) so Playwright can register an
-agent and chat with it end to end. It then runs the frontend's Playwright
+agent and chat with it end to end. The stack also runs an **llm-test-provider**,
+**Mailpit**, and an **oidc-test-issuer** (a fake OpenID Connect issuer built from
+`backend/cmd/oidc-test-issuer/`, published on `E2E_OIDC_PORT`, default 9003)
+for the single sign-on journeys. It then runs the frontend's Playwright
 tests against the running stack. `make e2e` does everything: installs the Playwright
 browser, builds and boots the stack, runs the suite, and always tears the stack
 down. The individual steps are also available:
@@ -78,12 +82,16 @@ down. The individual steps are also available:
 | `make e2e-browsers` | Install the Playwright browser. |
 | `make e2e-test` | Run the Playwright suite against a running stack (`PLAYWRIGHT_BASE_URL`). |
 
-In CI the suite runs **on demand only** via the `ci-e2e.yml` workflow
-(`workflow_dispatch` — trigger it from the Actions tab or with
-`gh workflow run ci-e2e.yml -f branch=<ref>`). It is intentionally not wired to
-every PR: building the combined image and booting the full stack is too heavy
-to gate each push. The workflow delegates to the same `make e2e`, so a green
-run there means the same command is green locally.
+In CI the suite runs via the `ci-e2e.yml` workflow, in tiers:
+
+- **Pull requests** touching the app or the e2e stack run the `smoke` project
+  only (critical paths).
+- **Pushes to `main`** run the full suite.
+- **`workflow_dispatch`** (`gh workflow run ci-e2e.yml -f branch=<ref>`) runs
+  the full suite against any branch, tag or SHA.
+
+Every lane delegates to the same `make e2e`, so a green run there means the
+same command is green locally.
 
 ## Coverage
 

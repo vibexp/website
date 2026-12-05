@@ -74,6 +74,10 @@ frontend/src/
   popover with value typeahead, on the Blueprint, Artifact, and Memory list
   pages.
 - **Copyable invitation link**: `components/invitations/`.
+- **Knowledge Pulse**: `/pulse` (`pages/pulse/KnowledgePulse.tsx`,
+  `features/knowledge-pulse/`), a live view of the team's knowledge activity
+  (knowledge ring, live activity feed, stat tiles, most-touched resources),
+  reached from the Dashboard header.
 
 ## How it talks to the backend
 

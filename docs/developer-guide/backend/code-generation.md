@@ -6,7 +6,7 @@ to the repository, and CI fails if any of it is stale relative to its source.
 :::danger[The golden rule]
 **Never hand-edit generated files.** Always regenerate them via `make`, and keep
 the Go output `gofmt -s` clean (CI enforces this). Generated files include
-`*_gen.go`, `mock_*.go`, `internal/container/wire_gen.go`, and
+`*.gen.go`, `mock_*.go`, `internal/container/wire_gen.go`, and
 `config.schema.json`.
 :::
 
@@ -15,8 +15,10 @@ the Go output `gofmt -s` clean (CI enforces this). Generated files include
 The OpenAPI spec drives [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen),
 which generates the chi strict-server bindings and shared types from the bundled
 spec (`dist/openapi.bundled.yaml`). The generators are configured by
-`backend/oapi-codegen.yaml` (server) and `backend/oapi-codegen-types.yaml`
-(types).
+`backend/oapi-codegen.yaml`, `backend/oapi-codegen-types.yaml` (shared types),
+and one `backend/oapi-codegen-<domain>.yaml` per strict-server domain, each
+generating into `internal/server/gen/<domain>/` (for example
+`oapi-codegen-knowledge-pulse.yaml` writes `gen/knowledgepulse`).
 
 ```bash
 make backend-generate-openapi-server

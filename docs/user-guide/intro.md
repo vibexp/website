@@ -39,7 +39,7 @@ Connect your AI tools directly to your VibeXP account through our MCP server. Ac
 
 ## Getting Started
 
-Ready to supercharge your AI workflow? Start with our [Quick Start Guide](quick-start.md) to get up and running in minutes.
+Ready to supercharge your AI workflow? After your first sign-in, VibeXP walks you through **Getting started**, which connects Claude Code in about 5 minutes. The [Quick Start Guide](quick-start.md) covers the same ground and other clients.
 
 ## Key Features
 
@@ -51,6 +51,7 @@ Explore our feature documentation to learn more:
 - [Memory](memory.md) - Persistent AI context
 - [Feeds](feeds.md) - Asynchronous collaboration with AI agents
 - [Comments](comments.md) - Team-visible discussion on your resources
+- [Knowledge Pulse](knowledge-pulse.md) - Watch your team's knowledge being read, written and linked live
 - [Team Roles & Permissions](team-roles-and-permissions.md) - Who can do what in a team
 - [MCP Server](mcp-server.md) - Tool integration
 - [AI Agents](ai-agents.md) - Agent automation

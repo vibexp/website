@@ -8,7 +8,7 @@ This page summarizes the deployment setup in the [`vibexp/vibexp`](https://githu
 
 ## Prerequisites
 
-- **Docker + Docker Compose** (for the quick start), **or** Node 20+ / Go 1.25+ for local dev.
+- **Docker + Docker Compose** (for the quick start), **or** Node 22.22+ / Go 1.26+ for local dev (the Makefile pins Go 1.26.11).
 - **PostgreSQL with the [`pgvector`](https://github.com/pgvector/pgvector) extension** (the bundled compose file uses `pgvector/pgvector:pg17`). On managed Postgres the connecting role must be allowed to `CREATE EXTENSION` for `vector`, `pg_trgm`, `pgcrypto`, and `uuid-ossp`, or migrations fail at startup. Already running the bundled Postgres on a populated volume? See [Upgrading Postgres to 17](postgres-pg17-migration.md) before you pull.
 - A **login provider** for production sign-in — Google, GitHub, or any OIDC provider (see [Authentication](#authentication)) — or use the dev-login bypass for local evaluation.
 - *(For semantic search)* an OpenAI-compatible embeddings endpoint configured in-app — see [Search and embeddings](#search-and-embeddings). No external embedding service is required to boot.
@@ -95,7 +95,7 @@ For **local evaluation without a provider**, point `FRONTEND_BASE_URL` at localh
 
 Embeddings are generated **in-process** — an event-bus worker chunks, embeds, and stores content in pgvector. There is **no external AI service** to run and no `AI_SERVICE_URL`.
 
-The embedding provider (any OpenAI-compatible embeddings endpoint: OpenAI, Ollama, vLLM, TEI, …) is configured **per team, in-app**, not via environment variables: Settings → Integration → **Embedding Providers**. Each provider stores the endpoint, encrypted API key, model id, chunk sizing, request concurrency, and optional query/document prefixes. Providers are validated on save and must return **1024-dimension** vectors; the width is locked to the pgvector column and is not configurable.
+The embedding provider (any OpenAI-compatible embeddings endpoint: OpenAI, Ollama, vLLM, TEI, …) is configured **per team, in-app**, not via environment variables: Settings → Integration → **Embedding Providers**. Each provider stores the endpoint, encrypted API key, model id, chunk sizing, request concurrency, request batch size (1 to 32, default 32) and request timeout (5 to 300 seconds, default 30), and optional query/document prefixes. Providers are validated on save and must return **1024-dimension** vectors; the width is locked to the pgvector column and is not configurable.
 
 :::tip[Recommended prefixes per model family]
 Asymmetric embedding models want different instruction prefixes for queries vs. documents. The provider dialog ships one-click presets:

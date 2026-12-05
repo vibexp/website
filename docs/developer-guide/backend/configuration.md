@@ -162,6 +162,7 @@ the full model.
 | `auth.access_allowlist.domains` | `[]` | **Deprecated since v0.15.0** (imported at startup while no allowlist is stored, otherwise ignored). Allowed email domains (matched exactly against the part after the last `@`). |
 | `auth.access_allowlist.emails` | `[]` | **Deprecated since v0.15.0**, like `domains`. Allowed exact email addresses. A user may sign in if **either** list matches; both empty means open registration. While active, sign-in also requires a provider-verified email (unverified accounts are denied). |
 | `auth.recovery_mode` | `false` | Break-glass after an authentication lockout: forces setup mode on and logs a new one-time `SETUP URL` on every start, while the stored providers keep working. Wired to `AUTH_SETTINGS_RECOVERY_MODE` in the Docker config. |
+| `auth.session_recheck_interval` | `15m` | Since v0.19.0. How often a session signed in through an identity provider that issued a refresh token is re-checked against it; a refused refresh ends the session. Must be positive. Wired to `AUTH_SESSION_RECHECK_INTERVAL` in the Docker config. See [Single Sign-On](../../user-guide/self-hosting/single-sign-on.md#access-re-check). |
 | `auth.instance_admins` | `[]` | Emails designated as **root** instance administrators; further admins are granted in the admin area. Drives `is_instance_admin` and the `/api/v1/admin` portal; matched case-insensitively and validated as emails at startup. |
 
 :::caution
@@ -336,6 +337,8 @@ Each per-team embedding provider stores:
 | `chunk_size` | `1000` | Rune-based chunk size for the in-Go chunker. |
 | `chunk_overlap` | `200` | Overlap between chunks (must be smaller than the chunk size). |
 | `concurrency` | `1` | Max concurrent embedding requests sent to this provider. |
+| `batch_size` | `32` | Since v0.19.0. Chunks per embedding request, 1 to 32. Lower it for slow or CPU-only providers. |
+| `request_timeout_seconds` | `30` | Since v0.19.0. Timeout for one embedding request, 5 to 300 seconds. An entity's whole embedding job gets enough time for all its batches at this pace, capped at 20 minutes. |
 | `query_prefix` / `document_prefix` | _(empty)_ | Optional prefixes for asymmetric models (mxbai, BGE, E5) prepended to queries and documents. |
 
 Provider behavior:
@@ -389,6 +392,7 @@ area.
 | `email.smtp.port` | `1025` | SMTP port. |
 | `email.smtp.username` | `dev` | SMTP username. |
 | `email.smtp.password` | `${SMTP_PASSWORD}` | SMTP password (secret). |
+| `email.smtp.tls_mode` | `opportunistic` | Since v0.19.0. `opportunistic` (STARTTLS when offered, clear text otherwise), `starttls` (require STARTTLS, fail closed) or `implicit` (TLS from the first byte, SMTPS on port 465). Any other value fails startup. `SMTP_TLS_MODE` in the published image. Like the rest of the section, imported only when no instance provider is stored. |
 
 **Mailgun** (`email.provider: mailgun`).
 
