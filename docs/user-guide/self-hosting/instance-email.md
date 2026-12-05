@@ -106,12 +106,17 @@ the connection is secured:
 
 In every mode the server certificate is verified and TLS 1.2 is the minimum.
 
-The admin page has **no TLS mode field** yet. Set it through the
-[API](#api) as `settings.smtp.tls_mode` on `PUT`, or, on a fresh instance, through
-`email.smtp.tls_mode` (`SMTP_TLS_MODE` in the published image), which the
-first-start import copies into the database. A save from the admin page sends no
-TLS mode, so it stores `opportunistic`: after such a save, set the mode again
-through the API.
+The admin page has **no TLS mode field** yet. Set it in one of two ways:
+
+- **Through the [API](#api)**, as `settings.smtp.tls_mode` on `PUT`. This is the
+  only way on an instance that already has a provider stored, which includes
+  every instance upgraded to v0.19.0 with email configured.
+- **Through `email.smtp.tls_mode`** (`SMTP_TLS_MODE` in the published image),
+  which is copied into the database only while no instance provider is stored.
+  Once one is stored, the variable is ignored.
+
+A save from the admin page sends no TLS mode, so it stores `opportunistic`:
+after such a save, set the mode again through the API.
 
 ## Send a test email
 
