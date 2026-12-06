@@ -63,7 +63,7 @@ A user can hold more than one source. A user who is both granted and provider-so
 
 A session signed in through an OpenID Connect provider that issued a **refresh token** is re-checked against that provider. VibeXP refreshes the session's tokens when its access token expires or when `auth.session_recheck_interval` has passed since the last refresh, whichever comes first. Signing in counts as a refresh.
 
-- **The provider refuses the refresh** (the account was disabled, removed from the application, or its tokens were revoked): the session ends, the user is signed out on that request, and the event is recorded in the audit log as `auth.session.ended_by_provider`.
+- **The provider refuses the refresh** (the account was disabled, removed from the application, or its tokens were revoked): the session ends, the user is signed out on that request, and the event is recorded in the admin **Audit log** as **Session ended by identity provider**.
 - **The provider cannot be reached** (a network error, or a 5xx, 429 or 408 answer): the request gets a 503 with `Retry-After`, and the session is kept.
 - **The refresh succeeds**: the role mapping is applied again to the refreshed claims, so a promotion or demotion at the provider reaches VibeXP without a new sign-in.
 
