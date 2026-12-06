@@ -31,6 +31,8 @@ The **Role mapping (optional)** section has two fields:
 
 The two fields go together: set both, or clear both to turn the mapping off.
 
+Clearing the mapping, disabling the provider or deleting it ends every provider-sourced admin role at once. Changing **Roles claim** or removing a value from **Admin values** does not: each user keeps the role until their next sign-in or [session re-check](#access-re-check), which for a session without a refresh token means their next sign-in.
+
 How a claim is matched:
 
 - The claim must be a **string** or an **array of strings**. A number, an object, an array holding anything other than strings, or a missing claim is no match.
@@ -61,7 +63,7 @@ A user can hold more than one source. A user who is both granted and provider-so
 
 ## Access re-check
 
-A session signed in through an OpenID Connect provider that issued a **refresh token** is re-checked against that provider. VibeXP refreshes the session's tokens when its access token expires or when `auth.session_recheck_interval` has passed since the last refresh, whichever comes first. Signing in counts as a refresh.
+A session signed in through an OpenID Connect or Google provider that issued a **refresh token** is re-checked against that provider. VibeXP refreshes the session's tokens when its access token expires or when `auth.session_recheck_interval` has passed since the last refresh, whichever comes first. Signing in counts as a refresh.
 
 - **The provider refuses the refresh** (the account was disabled, removed from the application, or its tokens were revoked): the session ends, the user is signed out on that request, and the event is recorded in the admin **Audit log** as **Session ended by identity provider**.
 - **The provider cannot be reached** (a network error, or a 5xx, 429 or 408 answer): the request gets a 503 with `Retry-After`, and the session is kept.

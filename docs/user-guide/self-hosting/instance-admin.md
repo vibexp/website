@@ -54,7 +54,7 @@ A granted admin sees the same list without those controls. A root admin cannot b
 
 ### Admins from the identity provider
 
-Since v0.19.0 an OpenID Connect sign-in provider can carry a role mapping: a claim, such as `groups`, and the values that make a user an instance admin. Such an admin is listed with the **Identity provider** badge, the provider's name and the value that matched. They have the powers of a granted admin, not of a root admin, and their role follows the identity provider: it is evaluated at every sign-in and every session re-check, so it can only be changed there or in the role mapping, not with **Remove**. See [Single Sign-On](single-sign-on.md#admin-sources).
+Since v0.19.0 an OpenID Connect sign-in provider can carry a role mapping: a claim, such as `groups`, and the values that make a user an instance admin. Such an admin is listed with the **Identity provider** badge, the provider's name and the value that matched. They have the powers of a granted admin, not of a root admin, and their role follows the identity provider: it is evaluated at every sign-in and every session re-check, so it can only be changed there or in the role mapping, not with **Remove**. Clearing the mapping, disabling the provider or deleting it ends the role at once; changing the claim or the admin values takes effect at each user's next sign-in or re-check. See [Single Sign-On](single-sign-on.md#admin-sources).
 
 Root admins are never added or removed by a role mapping, which is what makes them the break-glass path when the identity provider or the mapping is wrong.
 

@@ -44,7 +44,7 @@ This release adds [single sign-on](single-sign-on.md) features: instance admins 
 
 **Rotating `ENCRYPTION_KEY` now ends sessions.** The stored tokens no longer decrypt after a key change, so every session that holds identity-provider tokens answers 401 and its user signs in again. Plan a key rotation as a sign-out of those users.
 
-**OpenID Connect sessions are re-checked.** VibeXP now requests `offline_access` from an OpenID Connect provider that lists it in its discovery document, and refreshes the session at least every `auth.session_recheck_interval` (default `15m`, `AUTH_SESSION_RECHECK_INTERVAL` in the published image). A provider that refuses the refresh ends the session. A session that signed in before the upgrade without a refresh token is re-checked only after its next sign-in. See [Access re-check](single-sign-on.md#access-re-check).
+**Sessions with a refresh token are re-checked.** VibeXP now requests `offline_access` from an OpenID Connect provider that lists it in its discovery document, and refreshes every session that holds a refresh token (OpenID Connect or Google) at least every `auth.session_recheck_interval` (default `15m`, `AUTH_SESSION_RECHECK_INTERVAL` in the published image). A provider that refuses the refresh ends the session. A session that signed in before the upgrade without a refresh token is re-checked only after its next sign-in. See [Access re-check](single-sign-on.md#access-re-check).
 
 **A sign-in in progress during the upgrade fails once.** Every sign-in now sends PKCE and a `nonce`, and a sign-in started on the old version cannot complete on the new one. Starting it again works. Generic OpenID Connect providers no longer receive `access_type=offline`; only Google does.
 

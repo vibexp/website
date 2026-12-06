@@ -29,6 +29,7 @@ Under **Admin Portal** → **Settings** → **Authentication**, **Add provider**
 | Field | Value |
 | --- | --- |
 | **Provider type** | **OpenID Connect** |
+| **Slug**, **Display name** | For example `keycloak` and `Keycloak`. |
 | **Issuer URL** | `https://<keycloak-host>/realms/<realm>` |
 | **Client ID**, **Client secret** | From the Keycloak client |
 | **Roles claim** | `realm_access.roles` |
