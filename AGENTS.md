@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-Guidance for Claude Code working in this repository.
+Guidance for AI agents working in this repository.
 
 ## What this is
 
@@ -11,15 +11,10 @@ never commit secrets, real API keys, DSNs, or tokens. There is no hosted/paid
 product; primary CTAs point at self-hosting (`/#install`) and the GitHub repo
 (`https://github.com/vibexp/vibexp`).
 
-It is built on the same template as the other Shaharia Lab open-source sites
-(`shaharia-lab/slackcli` `web/`, `shaharia-lab/agento` `web/`) and must stay
-uniform with them in look, structure and tooling. The difference: those live in
-a `web/` folder inside their product repo, while here the site IS the repo, so
-everything sits at the root and the product lives elsewhere (`vibexp/vibexp`).
-The shared look and docs chrome now come from `@shaharia-lab/site-kit`, so a fix
-to those lands once in site-kit and reaches every site with a version bump.
-When a fix lands in one of the sibling sites' remaining template files (sync and
-release scripts, landing components), port it here, and the other way round.
+It shares its Astro + Starlight template and `@shaharia-lab/site-kit` docs
+chrome with sibling open-source sites so look, structure, and tooling stay
+uniform. Here the site IS the repo, so everything sits at the root and the
+product lives in `vibexp/vibexp`.
 
 ## Commands
 
@@ -35,14 +30,27 @@ npm run build:og     # re-render public/og.png from design/og-image.html (needs 
 CI (`.github/workflows/site-check.yml`) runs build, check and check:links on
 every PR. Run all three before committing.
 
+## Git hooks
+
+Install the local Git hooks once per clone:
+
+```bash
+pre-commit install --install-hooks
+```
+
+- **Commit stage (`pre-commit`)**: merge/case conflict checks, large file & private key checks, YAML/JSON validation, `.env` file guard, `actionlint`, and branch protection on `main`.
+- **Push stage (`pre-push`)**: `npm run build` and `npm run check`.
+- **Manual stage (`pre-commit run --hook-stage manual site-check-links`)**: `npm run check:links`.
+
+Keep `.pre-commit-config.yaml` in sync whenever `.github/workflows/site-check.yml` changes.
+
 ## Layout
 
 - **Astro + Starlight.** Starlight owns `/docs/`; everything else is a plain
   Astro page under `src/pages/` using `src/layouts/Page.astro`.
-- **Design and docs chrome come from `@shaharia-lab/site-kit`** (repo
-  shaharia-lab/site-kit), passed to Starlight as `plugins: siteKit({...})` in
-  `astro.config.mjs`. Its `agento-code` theme (tokens from
-  `@shaharia-lab/agento-code`, self-hosted fonts, the Starlight surfaces, code
+- **Design and docs chrome come from `@shaharia-lab/site-kit`**, passed to
+  Starlight as `plugins: siteKit({...})` in `astro.config.mjs`. Its
+  `agento-code` theme (tokens, self-hosted fonts, Starlight surfaces, code
   blocks) styles the docs; `src/layouts/Page.astro` imports the same theme
   files for the landing page and blog. VibeXP uses the `ink` accent
   (monochrome). The kit also adds the page actions, `.md` twins, `llms.txt`
@@ -74,8 +82,8 @@ every PR. Run all three before committing.
 
 `pages.yml` builds and deploys on push to `main`, daily, on
 `repository_dispatch: vibexp-release`, and by hand. The custom domain is
-`public/CNAME` (the vibexp org is not managed in terraform, unlike the sibling
-sites). Analytics only exist when the `PUBLIC_GTM_ID` repo variable is set.
+`public/CNAME`. Analytics only exist when the `PUBLIC_GTM_ID` repo variable is
+set.
 
 ## Gotchas
 

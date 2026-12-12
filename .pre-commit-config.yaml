@@ -1,0 +1,50 @@
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+minimum_pre_commit_version: "3.2.0"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: check-yaml
+      - id: check-json
+      - id: no-commit-to-branch
+        args: [--branch, main]
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: local
+    hooks:
+      - id: forbid-env-files
+        name: Forbid committing .env files
+        entry: Do not commit .env files (use .env.example for templates)
+        language: fail
+        files: (^|/)\.env(\.(?!example$)[^/]+)?$
+
+      - id: site-build
+        name: Build Astro site
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        entry: npm run build
+
+      - id: site-check
+        name: Astro type check
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        entry: npm run check
+
+      - id: site-check-links
+        name: Check site links (manual)
+        language: system
+        stages: [manual]
+        pass_filenames: false
+        entry: npm run check:links
