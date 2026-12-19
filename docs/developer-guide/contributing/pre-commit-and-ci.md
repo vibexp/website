@@ -78,7 +78,7 @@ the exact versions:
 
 | Tool | Pinned version |
 | --- | --- |
-| Go toolchain | `go1.26.11` (`GOTOOLCHAIN` in the Makefile) |
+| Go toolchain | `go1.26.12` (`GOTOOLCHAIN` in the Makefile) |
 | golangci-lint | `v2.12.2` |
 | gosec | `v2.28.0` |
 | govulncheck | `v1.6.0` |
@@ -116,8 +116,8 @@ lands in a package outside the pinned list. CI restores a shared Go build
 cache on every Go job; the `unit` job is the sole saver (on pushes to `main`
 and on a total cache miss).
 
-The `go-version` in this workflow must stay in sync with `GO_VERSION`
-(`1.26.11`) in the `Makefile`.
+CI installs the latest Go 1.26.x (`go-version: '1.26.x'`); `GO_VERSION`
+(`1.26.12`) in the `Makefile` pins local builds to an exact patch. Keep both on the same minor.
 
 The **SonarCloud quality gate is blocking** (since #371/#397): a red gate fails
 CI. Coverage artifacts from both the backend and frontend test jobs feed the
