@@ -36,6 +36,34 @@ in between.
 
 ## Breaking changes
 
+### Organizations and unique team slugs (v0.21.0)
+
+This release puts an **organization** above teams, as the base for later features. It changes nothing in how people work: there is one organization per instance, it is created for you, and no page shows it yet. Two things need your attention at the upgrade: team slugs may be renamed, and there is no way back to the old version.
+
+**Every team and user moves into a default organization.** The first start creates an organization named "Default organization" and puts every team and every account in it. Accounts and teams created later join it too. Team membership and roles stay as they are.
+
+**Instance admins become its owners.** This covers the root admins in `auth.instance_admins` and the admins granted in the admin area or by a provider's role mapping. A root admin with no account yet, or without a verified email address, becomes an owner when they sign in. Someone made an instance admin later becomes an admin of the organization. These roles grant nothing extra in this release.
+
+**Team slugs that two owners shared are renamed.** Slugs used to be unique per owner, so two people could each have a team with the slug `engineering`, and a slug sent to the [MCP server](../mcp-server.md#the-team_id-parameter) did not say which one was meant. Slugs are now unique across the instance. The oldest team keeps its slug, and each later one gets a number: `engineering-1`, `engineering-2`. `private-workspace` is reserved for personal workspaces, so a shared team with that slug is renamed as well, and `private-workspace` always means your own.
+
+:::caution[Update anything that names a renamed team by its slug]
+Prompts, scripts and AI tool instructions that pass the old slug as `team_id` stop finding the renamed team. For someone who also belongs to the team that kept the slug, they now reach **that** team. Use the new slug, or the team's UUID, which never changes.
+:::
+
+To see what was renamed, open the audit log in the admin area and filter by the **Team updated** operation: each rename is an entry by the system, dated at the upgrade, with the old and the new slug. Or ask the database:
+
+```sql
+SELECT team_name, metadata->'slug'->>'old' AS old_slug, metadata->'slug'->>'new' AS new_slug
+FROM audit_events
+WHERE metadata->>'reason' = 'slug_unique_per_organization';
+```
+
+An account that had more than one personal workspace, which the app never creates, keeps the one that is its default team. The others become ordinary teams, with their content untouched.
+
+**Stop the old version before you start this one.** If an old container still accepts sign-ups while the new one migrates, an account created in that moment belongs to no organization and cannot create a team. The bundled `docker-compose.yml` replaces the container, so it needs nothing special; this matters for rolling updates with several replicas.
+
+**There is no downgrade.** As with every release that changes the database, the old image does not run on the migrated database. Take a database backup, for example with `pg_dumpall`, before you upgrade; going back means restoring it.
+
 ### Server-side sessions and single sign-on (v0.19.0)
 
 This release adds [single sign-on](single-sign-on.md) features: instance admins from an OpenID Connect provider's role mapping, and a periodic re-check of signed-in sessions against the provider. **Its defaults need no action**: no provider has a role mapping until an admin sets one. Four things change at the upgrade itself.

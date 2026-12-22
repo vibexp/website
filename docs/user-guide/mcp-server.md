@@ -149,7 +149,7 @@ Most VibeXP data — prompts, artifacts, memories, and feeds — belongs to a **
 Team-scoped tools take a **required `team_id`** parameter on each call. It accepts either:
 
 - a team **UUID** (e.g. `f47ac10b-58cc-4372-a567-0e02b2c3d479`), or
-- a team **slug** (e.g. `acme-engineering`).
+- a team **slug** (e.g. `acme-engineering`). `private-workspace` always means your own personal workspace.
 
 ```
 You: "List my prompts in the acme-engineering team"
