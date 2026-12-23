@@ -217,6 +217,7 @@ Tools that read or write team data require a `team_id` (UUID or slug) argument. 
 - **vibexp_io_get_user**: Get basic information about the currently authenticated user
 - **vibexp_io_list_teams**: List the teams you belong to (returns `uuid`, `name`, `slug`). Use the result to supply `team_id` to other tools
 - **vibexp_io_list_projects**: List a team's projects, with optional search and pagination
+- **vibexp_io_create_project**: Create a project in a team (team owners and admins only). Required: `team_id`, `name`, and `slug` (lowercase letters and digits in hyphen-separated groups). Optional: `description`, `git_url`, and `homepage`. The slug and the `git_url` must be unique in the team, so ask the assistant to look for an existing project first
 
 ### Search and resource reads
 

@@ -60,6 +60,8 @@ WHERE metadata->>'reason' = 'slug_unique_per_organization';
 
 An account that had more than one personal workspace, which the app never creates, keeps the one that is its default team. The others become ordinary teams, with their content untouched.
 
+**The audit log export has one more column.** `organization_id` is the last column of the CSV, so scripts that check for an exact header need it added.
+
 **Stop the old version before you start this one.** If an old container still accepts sign-ups while the new one migrates, an account created in that moment belongs to no organization and cannot create a team. The bundled `docker-compose.yml` replaces the container, so it needs nothing special; this matters for rolling updates with several replicas.
 
 **There is no downgrade.** As with every release that changes the database, the old image does not run on the migrated database. Take a database backup, for example with `pg_dumpall`, before you upgrade; going back means restoring it.
