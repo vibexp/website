@@ -46,6 +46,10 @@ This release moves the shared settings of teams up to the organization: model an
 
 **Copying providers from another team is gone** from the team pages, because teams inherit the organization's providers instead. Copying artifact types between teams stays.
 
+**Teams without any embedding provider:** editing an item now deletes its outdated embeddings. Before, they stayed, and a provider added later could have matched the old text. Keyword search still finds the item.
+
+**Importing a GitHub repository as a new project needs the `project.create` permission.** Members who may not create projects get a 403, as when they create one directly. A repository that already has a project still opens for every member.
+
 **API changes:**
 
 - The team embedding-provider writes (create, update, delete, validate, and copy from another team) answer 403 `EMBEDDING_PROVIDER_ORGANIZATION_ONLY` and are deprecated. They will be removed in a later release. Reading, coverage, reprocess and clear are unchanged.
