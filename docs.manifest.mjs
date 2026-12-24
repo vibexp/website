@@ -99,6 +99,8 @@ export const PAGES = [
     description: "Sign in with a provider or an email and password, set a password from an invitation or setup link, reset a forgotten password, and manage your name, password and sign-in methods in Account settings, including disconnecting a provider and allowing it again." },
   { file: "user-guide/organization-members-and-roles.md", slug: "user-guide/organization-members-and-roles", label: "Organization members & roles", group: "user",
     description: "Organization owners and admins invite people by email, create and staff teams, and remove people who leave. This page covers the three organization roles and their permissions, accepting an invitation, and the 30-day hold in which a removed member can be restored or their workspace transferred." },
+  { file: "user-guide/organization-settings.md", slug: "user-guide/organization-settings", label: "Organization settings", group: "user",
+    description: "Organization owners and admins set the AI providers, email provider, GitHub App, statuses, artifact types, search, AI summary and freshness once for every team. This page covers how a setting resolves from team to organization to instance, the team override policy, and the step-by-step switch of teams onto the organization's embedding provider." },
   { file: "user-guide/team-roles-and-permissions.md", slug: "user-guide/team-roles-and-permissions", label: "Team roles & permissions", group: "user",
     description: "Every member of a VibeXP team has a role — Owner, Admin, or Member — and that role decides what they may do. This page is the full matrix, how to change someone's role, and what API keys and MCP agents are allowed to do on your behalf." },
 

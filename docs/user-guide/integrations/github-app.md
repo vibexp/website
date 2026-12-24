@@ -11,6 +11,14 @@ the personal **Settings** in the main navigation. If you cannot find it, check
 you are looking at the team rather than your own account.
 :::
 
+:::note[Or use the organization's App]
+Since v0.23.0 an organization can register one GitHub App for every team that
+has none of its own, and decide whether teams may have their own. Private
+workspaces never use it. See
+[Organization settings](../organization-settings.md#github-app). The steps
+below are the same for both.
+:::
+
 Upgrading an existing instance from the old instance-wide configuration? Start
 with
 [Migrating to per-team GitHub Apps](../self-hosting/github-app-migration.md).

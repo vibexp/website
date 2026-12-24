@@ -51,6 +51,10 @@ Weights must be non-negative and not all zero, and the half-life must be greater
 
 ## Inheriting the instance defaults
 
+:::note[Organization defaults]
+Since v0.23.0 an organization can set a default profile for all its teams, and decide whether teams may have their own. A team with no profile uses the organization's, and the instance defaults only when the organization has none either. While the organization does not allow teams their own, the page is read-only. See [Organization settings](organization-settings.md#search-ranking-and-ai-summary).
+:::
+
 A team either has **its own complete profile** or **none at all**; there is no per-field blend.
 
 - **No override**: the team inherits the deployment's defaults, and the page shows a **Using instance defaults** badge. If an operator changes those defaults, the team follows along. Operators set them in the admin area: see [Search & AI Summary Settings](self-hosting/search-and-ai-summary-settings.md).
