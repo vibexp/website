@@ -1,6 +1,6 @@
 # Team roles & permissions
 
-Every member of a team has exactly one **role**: **Owner**, **Admin**, or **Member**. The role decides what they may do in that team — who can invite people, manage projects, delete other people's work, or delete the team itself.
+Every member of a team has exactly one **role**: **Owner**, **Admin**, or **Member**. The role decides what they may do in that team — who can add people, manage projects, delete other people's work, or delete the team itself.
 
 Roles are **per team**. You can be the Owner of one team and a Member of another; VibeXP works out your permissions separately for each.
 
@@ -85,7 +85,7 @@ You can demote **yourself** from Admin to Member. Nothing stops you, and you can
 
 ### Transfer ownership
 
-The Owner can hand the team to any member who has accepted their invitation, via **Transfer ownership**. It happens in one step:
+The Owner can hand the team to any member of the team, via **Transfer ownership**. It happens in one step:
 
 - the person you choose becomes the **Owner**;
 - you become an **Admin**.

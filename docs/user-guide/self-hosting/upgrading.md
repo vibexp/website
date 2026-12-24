@@ -42,7 +42,7 @@ The organization that v0.21.0 added now has members, roles and pages: see [Organ
 
 **Back up the database first.** The first start runs migration `029_consolidated`, and v0.21.0 does not start on the migrated database. Going back means restoring a backup, taken for example with `pg_dumpall`.
 
-**Make sure the organization has an owner.** Instance admins became its owners with v0.21.0. If your instance has no [instance admin](instance-admin.md), the organization has no owner, and after this upgrade nobody can create teams or send organization invitations. Name one in `INSTANCE_ADMIN_EMAILS` (`auth.instance_admins`) and restart: while there is no owner, every start makes the current instance admins owners. An account whose email address is not verified yet becomes an owner once it signs in with a verified one.
+**Make sure the organization has an owner.** Instance admins became its owners with v0.21.0. If your instance never had an [instance admin](instance-admin.md), the organization has no owner, and after this upgrade nobody can create teams or send organization invitations. Name one in `INSTANCE_ADMIN_EMAILS` (`auth.instance_admins`) and restart: while there is no owner, every start makes the current instance admins owners. An account whose email address is not verified yet becomes an owner once it signs in with a verified one.
 
 **Members can no longer create teams.** They get a `403` from `POST /api/v1/teams` and do not see the **Create team** button. Teams they already own stay theirs. To let someone create teams, an owner or admin makes them an **Admin** on **Organization → Members**.
 

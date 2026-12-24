@@ -6,8 +6,8 @@ the admin area, under **Settings** → **Email**, instead of in `config.yaml`.
 
 It carries:
 
-- [organization invitations](../organization-members-and-roles.md#invite-people),
-  always;
+- [organization invitations](../organization-members-and-roles.md#invite-people)
+  sent from the web app;
 - notifications and daily digests for every team that has not configured
   [its own provider](../integrations/email-provider.md);
 - support requests from the contact form, always, whatever the team uses;
@@ -175,7 +175,8 @@ Which provider carries a message is decided per message:
 | no provider, and the instance is configured | the instance provider |
 | no provider, and the instance is not configured | nowhere: the message is discarded |
 
-Support requests and organization invitations always use the instance provider.
+Support requests, and organization invitations sent from the web app, use the
+instance provider whatever the team has.
 See
 [Email Provider](../integrations/email-provider.md) for the team side.
 

@@ -6,7 +6,7 @@ The **instance admin portal** gives operators of a self-hosted VibeXP an instanc
 
 An instance admin is an **instance-wide operator role**, separate from the [team roles](../team-roles-and-permissions.md) (owner, admin, member) that govern a single team. A team owner or admin controls one team; an instance admin sees every user and every team on the whole instance and manages the settings that apply to all of them.
 
-It is also separate from the [organization roles](../organization-members-and-roles.md), which decide who invites people and creates teams. The two meet at the start: the instance admins become the organization's first owners, and someone made an instance admin later becomes an organization admin. See [Who is an owner to begin with](../organization-members-and-roles.md#who-is-an-owner-to-begin-with). An instance with no instance admin therefore has no organization owner, and nobody can create teams or send organization invitations.
+It is also separate from the [organization roles](../organization-members-and-roles.md), which decide who invites people and creates teams. The two meet at the start: the instance admins become the organization's first owners, and someone made an instance admin later becomes an organization admin. See [Who is an owner to begin with](../organization-members-and-roles.md#who-is-an-owner-to-begin-with). An instance that never had an instance admin has no organization owner, and nobody can create teams or send organization invitations.
 
 The role is dormant by default: with no instance admins configured, no one has the role.
 

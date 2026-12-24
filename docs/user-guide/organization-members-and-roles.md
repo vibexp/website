@@ -144,7 +144,7 @@ A removed person is listed on the **Removed** tab for 30 days, with the date in 
 | **Restore** | They are a member again with the role they had, and get their private workspace back. They are **not** put back into their former teams, and teams that changed owner keep the new one. Only an owner can restore a former owner. |
 | **Transfer workspace** | Their private workspace becomes a shared team with everything in it. You choose its name and its owner. The removed person has no access to it. If they are restored later, they start with a new, empty workspace. |
 
-Inviting them again works too. When they accept, they get their private workspace back, with the role and teams of the new invitation.
+Inviting them again works too. When they accept, they get their private workspace back, with the role and teams of the new invitation. If you transferred the workspace, use **Restore** instead: an invitation does not create a new one.
 
 :::caution[After 30 days the data is gone for good]
 A daily job deletes the private workspaces whose 30 days have passed, with all their resources and attachments. If the person belongs to no other organization, their account is then retired as well, which can take until the next daily run: their name becomes "Deleted user", and their email address, sign-in methods and preferences are deleted. What they wrote in teams stays, shown as written by "Deleted user". Neither can be undone.
@@ -156,7 +156,7 @@ During the hold, signing in does not let a removed person back into the organiza
 
 ### If you were removed
 
-You can still sign in. The page **You are not a member of any organization** lists your pending invitations, with **Accept** and **Decline**. Accept one, or ask an organization admin to restore or invite you. If nothing happens for 30 days, your account is retired as described above.
+You can still sign in. The page **You are not a member of any organization** lists your pending invitations, with **Accept** and **Decline**, if your email address is verified; otherwise use the link in the invitation email. Accept an invitation, or ask an organization admin to restore or invite you. If nothing happens for 30 days, your account is retired as described above.
 
 ## In the API
 
