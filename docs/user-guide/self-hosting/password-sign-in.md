@@ -5,7 +5,7 @@ Since v0.16.0 people can sign in to VibeXP with an email address and a password,
 Password sign-in is **off** by default. Upgrading changes nothing until an instance admin switches it on.
 
 :::note[Nobody signs up with a password on their own]
-A password is always set through a link: a team invitation, a setup link from an administrator, or a reset link. The sign-in page never offers to create an account with a password. Who may get a **new** account through a sign-in provider is decided by the [registration mode](#registration-mode).
+A password is always set through a link: an invitation, a setup link from an administrator, or a reset link. The sign-in page never offers to create an account with a password. Who may get a **new** account through a sign-in provider is decided by the [registration mode](#registration-mode).
 :::
 
 This page is for whoever runs the instance and its admins. What people see on their side is in [Signing In and Your Account](../account-and-sign-in.md).
@@ -45,10 +45,10 @@ The mode decides who can get a **new** account. Accounts that already exist are 
 
 | Mode | Who gets a new account |
 | --- | --- |
-| **Open** (default) | Anyone a sign-in provider accepts, the first time they sign in, within the [access allowlist](authentication.md#restricting-who-can-sign-in-optional). Anyone invited to a team or created by an admin. |
-| **Invitation only** | Only someone with a pending team invitation sent to their address, or an account an admin creates. A provider sign-in that would create an account is refused with "Sign-up is by invitation only". |
+| **Open** (default) | Anyone a sign-in provider accepts, the first time they sign in, within the [access allowlist](authentication.md#restricting-who-can-sign-in-optional). Anyone invited to the organization or created by an admin. |
+| **Invitation only** | Only someone with a pending [organization invitation](../organization-members-and-roles.md#invite-people) sent to their address, or an account an admin creates. A provider sign-in that would create an account is refused with "Sign-up is by invitation only". |
 
-Under **Invitation only**, a provider sign-in that would create an account is accepted only when the provider reports the email address as **verified** and the address either has a pending team invitation or is a [root admin](instance-admin.md#root-admins-and-granted-admins).
+Under **Invitation only**, a provider sign-in that would create an account is accepted only when the provider reports the email address as **verified** and the address either has a pending organization invitation or is a [root admin](instance-admin.md#root-admins-and-granted-admins).
 
 :::caution[A root admin's first sign-in needs a verified email]
 A root admin is exempt from needing an invitation, but not from needing a verified email. A generic OpenID Connect provider that omits the `email_verified` claim, or an account whose primary email is unverified at the provider, gets "Sign-up is by invitation only" for a root admin who has no account yet. Either sign in once while the mode is still **Open** and switch afterwards, or use a provider that reports verified addresses (Google does; GitHub does for a verified primary email).
@@ -116,7 +116,7 @@ These actions are hidden on your own account. A suspended account cannot be sent
 
 ## Invitations
 
-A team invitation link works for someone who has no account yet. Signed out, it shows the team, who invited them and the invited address, and offers "Create your account for &lt;address&gt; to join": an optional name and a password. **Create account and join** creates the account and adds them to the team. The address is the invited one and cannot be changed.
+Organization owners and admins [invite people](../organization-members-and-roles.md#invite-people) by email, optionally straight into teams. The link works for someone who has no account yet. Signed out, it shows the organization, the teams, who invited them, their role and the invited address, and offers "Create your account for &lt;address&gt; to join": an optional name and a password. **Create account and join** creates the account and adds them to the organization and those teams. The address is the invited one and cannot be changed.
 
 - With password sign-in off, the page offers the enabled providers only.
 - Someone whose address already has an account gets **Sign in to accept**.
@@ -141,7 +141,9 @@ No email is sent (and the page still says the same) when:
 - the [access allowlist](authentication.md#restricting-who-can-sign-in-optional) does not admit the address;
 - the account has a sign-in provider connected and its address is **not verified**. This covers accounts from before v0.16.0 until their next provider sign-in with a verified address: someone who can no longer use their provider needs an admin to show them a reset link ([Reset or remove a password](#reset-or-remove-a-password)).
 
-An address is verified when the person signs in through a provider that reports it verified, completes an emailed setup or reset link, or when the operator set it up on the setup page. Dev-login accounts never get reset emails.
+An address is verified when the person signs in through a provider that reports it verified, completes an emailed setup or reset link, or when the operator set it up on the setup page. Since v0.22.0, the emailed setup or reset link that **first** verifies an address also deletes the account's API keys and disconnects its MCP and other connected tools, whatever the person ticked, as a first verified provider sign-in does. Links an admin copies and hands over verify nothing and change nothing there.
+
+While an address is not verified, the app does not list the account's pending invitations. The link in the invitation email still works. Dev-login accounts never get reset emails.
 
 ### Without an email provider
 

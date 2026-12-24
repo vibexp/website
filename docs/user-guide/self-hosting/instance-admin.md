@@ -6,6 +6,8 @@ The **instance admin portal** gives operators of a self-hosted VibeXP an instanc
 
 An instance admin is an **instance-wide operator role**, separate from the [team roles](../team-roles-and-permissions.md) (owner, admin, member) that govern a single team. A team owner or admin controls one team; an instance admin sees every user and every team on the whole instance and manages the settings that apply to all of them.
 
+It is also separate from the [organization roles](../organization-members-and-roles.md), which decide who invites people and creates teams. The two meet at the start: the instance admins become the organization's first owners, and someone made an instance admin later becomes an organization admin. See [Who is an owner to begin with](../organization-members-and-roles.md#who-is-an-owner-to-begin-with). An instance that never had an instance admin has no organization owner, and nobody can create teams or send organization invitations.
+
 The role is dormant by default: with no instance admins configured, no one has the role.
 
 ## Root admins and granted admins
@@ -66,6 +68,7 @@ Instance admins get an **`/admin` portal** in the web app, reachable from the **
 
 - **Dashboard**: instance-wide counts (users, teams, prompts, artifacts, memories) and the running backend version.
 - **Users**: a list of all users with their team counts, and a detail view showing each user's team memberships and role per team. Since v0.16.0 an admin can also create users before they sign in, hand over setup links, and reset or remove passwords: see [Email and Password Sign-In](password-sign-in.md#create-users-and-hand-over-setup-links).
+  Removing someone who left is better done on **Organization → Members**: it keeps their private workspace for 30 days, so it can be [restored or transferred](../organization-members-and-roles.md#the-30-day-hold). An account retired after those 30 days stays in this list as "Deleted user", with an address ending in `@deleted.invalid`, and cannot be suspended, reactivated or given a sign-in link. The only owner of the organization cannot be deleted: make someone else an owner first.
 - **Teams**: a list of all teams with owner and member count, and a detail view showing the owner and full member list.
 - **Projects**: a list of every project on the instance.
 

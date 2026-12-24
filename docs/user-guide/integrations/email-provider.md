@@ -1,13 +1,16 @@
 # Email Provider
 
-Each team can bring its own email provider. Invitations, notifications, and
-the team's daily digest then go out through the team's account, from the
+Each team can bring its own email provider. Notifications and the team's daily
+digest then go out through the team's account, from the
 team's own address, instead of the instance-wide provider.
 
 A team without its own provider **inherits the
 [instance provider](../self-hosting/instance-email.md)**; nothing breaks and no
-setup is required on the team's side. Support mail always uses the instance
-provider regardless.
+setup is required on the team's side. Support mail and
+[organization invitations](../organization-members-and-roles.md#invite-people)
+use the instance provider regardless, also when the invitation assigns the team.
+The exception is an invitation sent through the deprecated team invitation
+endpoint of the API, which goes through the team's provider.
 
 If the team has no provider **and** the instance has none configured either,
 the team's mail is discarded: it is not queued, and no error is shown. An

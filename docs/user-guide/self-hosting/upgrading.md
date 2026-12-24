@@ -36,6 +36,40 @@ in between.
 
 ## Breaking changes
 
+### Organization members, roles and invitations (v0.22.0)
+
+The organization that v0.21.0 added now has members, roles and pages: see [Organization members & roles](../organization-members-and-roles.md). There are no configuration changes. **The main change on the day of the upgrade: only organization owners and admins can create teams.**
+
+**Back up the database first.** The first start runs migration `029_consolidated`, and v0.21.0 does not start on the migrated database. Going back means restoring a backup, taken for example with `pg_dumpall`.
+
+**Make sure the organization has an owner.** Instance admins became its owners with v0.21.0. If your instance never had an [instance admin](instance-admin.md), the organization has no owner, and after this upgrade nobody can create teams or send organization invitations. Name one in `INSTANCE_ADMIN_EMAILS` (`auth.instance_admins`) and restart: while there is no owner, every start makes the current instance admins owners. An account whose email address is not verified yet becomes an owner once it signs in with a verified one.
+
+**Members can no longer create teams.** They get a `403` from `POST /api/v1/teams` and do not see the **Create team** button. Teams they already own stay theirs. To let someone create teams, an owner or admin makes them an **Admin** on **Organization → Members**.
+
+**Teams are staffed from the organization, not by email.** A team's Owner and Admins now choose **Add members** and pick people who are already in the organization; they join at once. Someone new gets an [organization invitation](../organization-members-and-roles.md#invite-people) from an organization owner or admin, which can assign teams. Team Owners who are plain organization Members can no longer bring new people onto the instance from the web app.
+
+**Pending team invitations become organization invitations.** They keep their link, expiry date, team and team role, and give the organization role Member. Links that were already sent keep working.
+
+**The team invitation endpoints are deprecated** and will be removed in a later release. They still work in v0.22.0, with the same `member.invite` permission:
+
+| Deprecated | Use instead |
+| --- | --- |
+| `GET /api/v1/teams/{id}/invitations` | `GET /api/v1/organizations/{organization_id}/invitations` |
+| `POST /api/v1/teams/{id}/invitations` | `POST /api/v1/organizations/{organization_id}/invitations`, with the team in `team_assignments` |
+| `DELETE /api/v1/teams/{id}/invitations/{invitationId}` | `DELETE /api/v1/organizations/{organization_id}/invitations/{invitation_id}` |
+
+The replacements need the organization role Owner or Admin. To add someone who is already in the organization, use `POST /api/v1/teams/{id}/members`. The deprecated `DELETE` answers `409` for an invitation that also assigns other teams.
+
+**Organization owners and admins can manage every shared team**, but not see its content: its name, settings and members, and they can delete it. Private workspaces are excluded. If someone had two private workspaces, v0.21.0 turned the second into an ordinary team, so organization admins can now manage that one and add themselves to it. See [Managing a team you are not in](../organization-members-and-roles.md#managing-a-team-you-are-not-in).
+
+**Everyone sees who is on the instance.** The member directory shows the name and email address of every member to every other member.
+
+**Two daily jobs delete data for good.** They only affect people removed from the organization, 30 days after the removal: their private workspace is deleted with its attachments, and if they belong to no other organization, their account is retired as "Deleted user". Nobody is affected by the upgrade itself. See [The 30-day hold](../organization-members-and-roles.md#the-30-day-hold).
+
+**Accounts with an unverified email address.** They no longer see pending team invitations in the app and use the link in the invitation email instead. The first emailed setup or reset link that verifies an address now also deletes the account's API keys and disconnects its connected tools, so create new keys and connect the tools again afterwards. See [Signing In and Your Account](../account-and-sign-in.md#why-an-invitation-may-not-show-up-in-the-app).
+
+**API clients:** the `role` of a team can now be `manager`, and the `status` of a user in the admin API can be `deleted`. Decide what to show from `permissions`, not from `role`.
+
 ### Organizations and unique team slugs (v0.21.0)
 
 This release puts an **organization** above teams, as the base for later features. It changes nothing in how people work: there is one organization per instance, it is created for you, and no page shows it yet. Two things need your attention at the upgrade: team slugs may be renamed, and there is no way back to the old version.

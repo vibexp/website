@@ -372,7 +372,7 @@ Individual artifacts should be under 1MB. For larger content, consider splitting
 
 ### Can I share artifacts?
 
-Artifacts are scoped to a **team**. Everyone in the team can access the team's artifacts, so inviting collaborators to your team is how you share.
+Artifacts are scoped to a **team**. Everyone in the team can access the team's artifacts, so [adding collaborators to your team](organization-members-and-roles.md#add-people-to-a-team) is how you share.
 
 ### How long are artifacts stored?
 

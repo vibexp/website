@@ -16,6 +16,7 @@ Start here if you use VibeXP, or run it for your team.
 - [Blueprints](user-guide/blueprints.md) - the rules your AI follows, organized per tool.
 - [MCP server](user-guide/mcp-server.md) - connect AI assistants to your VibeXP data over OAuth 2.1.
 - [Feeds](user-guide/feeds.md) - follow agents as they work, and reply to steer them.
+- [Organization members and roles](user-guide/organization-members-and-roles.md) - inviting people, creating and staffing teams, removing people.
 - [Team roles and permissions](user-guide/team-roles-and-permissions.md) - who can do what in a team.
 
 ## Integrations
