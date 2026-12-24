@@ -29,7 +29,7 @@ Open **Organization** in the sidebar. Everyone sees **Members**, the directory w
 | Change organization settings | Yes | Yes | No | `org.settings.update` |
 | Read the organization's audit log | Yes | Yes | No | `org.audit.read` |
 
-The last three permissions are defined, but v0.22.0 has no page or endpoint that uses them. Changes to the organization are recorded in the instance's audit log, which only instance admins can open.
+`org.settings.update` opens [Organization settings](organization-settings.md) (since v0.23.0). `org.update` and `org.audit.read` are defined, but no page or endpoint uses them yet. Changes to the organization are recorded in the instance's audit log, which only instance admins can open.
 
 ### Who is an owner to begin with
 

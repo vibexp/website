@@ -36,6 +36,32 @@ in between.
 
 ## Breaking changes
 
+### Organization settings (v0.23.0)
+
+This release moves the shared settings of teams up to the organization: model and embedding providers, email provider, GitHub App, statuses, artifact types, search ranking, AI summary and resource freshness. See [Organization settings](../organization-settings.md). **Which settings apply does not change at the upgrade**, except for who may edit embedding providers.
+
+**Teams may keep their own settings.** The default organization starts with team overrides allowed for every group, so every team keeps using what it configured. An organization owner or admin can turn that off per group in **Organization → Settings → Team Overrides**.
+
+**Embedding providers become organization-only.** A team's own embedding provider keeps working as before, but it is read-only: the team's page cannot add, edit or delete one any more. To change providers, an organization owner or admin sets the organization's provider and then [switches the teams over](../organization-settings.md#the-embedding-switch-over), which embeds each team's content again and **sends it to the provider, which may charge for it**. Search keeps working during the switch. Teams that had no provider stay on keyword search until the organization has one.
+
+**Copying providers from another team is gone** from the team pages, because teams inherit the organization's providers instead. Copying artifact types between teams stays.
+
+**API changes:**
+
+- The team embedding-provider writes (create, update, delete, validate, and copy from another team) answer 403 `EMBEDDING_PROVIDER_ORGANIZATION_ONLY` and are deprecated. They will be removed in a later release. Reading, coverage, reprocess and clear are unchanged.
+- Copying a model provider from another team still works, but is deprecated.
+- A team's model provider list now also contains the organization's providers, marked `inherited: true` and without URL, configuration or key. They cannot be edited through the team.
+- Statuses and artifact types carry a `source` of `system`, `organization` or `team`, and the `vibexp_io_list_statuses` MCP tool returns the organization's statuses too.
+- A team write that the organization's policy refuses answers 403 `TEAM_OVERRIDE_NOT_ALLOWED`. While overrides are allowed, which is the default, nothing is refused.
+- Saving a team email provider without its secret is now a 400 when the provider type, the SMTP host, port or username, or the Mailgun domain or base URL changes. Send the secret again with such a change.
+- The freshness settings and rule `PUT` endpoints reject a missing field or `null` for `enabled`, `reversibility_enabled`, `interval_seconds`, `resource_types` or `threshold_days` with a 400, instead of filling in zero.
+
+**The embedding concurrency limit is per provider**, not per team. Teams that share one provider share its limit.
+
+**The audit log has four new operations:** organization settings changed, and embedding switch-over started, completed and failed.
+
+**There is no downgrade.** The release changes the database. Take a backup, for example with `pg_dumpall`, before you upgrade; going back means restoring it.
+
 ### Organization members, roles and invitations (v0.22.0)
 
 The organization that v0.21.0 added now has members, roles and pages: see [Organization members & roles](../organization-members-and-roles.md). There are no configuration changes. **The main change on the day of the upgrade: only organization owners and admins can create teams.**
