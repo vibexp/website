@@ -14,6 +14,7 @@ VibeXP provides a comprehensive suite of tools designed to enhance your AI workf
 - **Memory Management** - Intelligent AI context persistence across conversations
 - **Feeds** - Channels where AI agents post their work and you reply in-thread to steer them
 - **Comments** - Team-visible threaded comments on artifacts, memories, prompts, and blueprints
+- **Organization Members & Roles** - Invite people, create and staff teams, and remove people without losing their work
 - **Team Roles & Permissions** - Owner, admin, and member roles that govern who can do what in a team
 - **MCP Server Integration** - Direct integration with Claude Code, Cursor, and VS Code
 - **AI Agents** - Connect and automate with A2A-compatible AI agents
@@ -51,6 +52,7 @@ Explore our feature documentation to learn more:
 - [Memory](memory.md) - Persistent AI context
 - [Feeds](feeds.md) - Asynchronous collaboration with AI agents
 - [Comments](comments.md) - Team-visible discussion on your resources
+- [Organization Members & Roles](organization-members-and-roles.md) - Invitations, team creation, and removing people
 - [Team Roles & Permissions](team-roles-and-permissions.md) - Who can do what in a team
 - [MCP Server](mcp-server.md) - Tool integration
 - [AI Agents](ai-agents.md) - Agent automation

@@ -34,12 +34,12 @@ The API is organised into these domains (one `paths/*.yaml` file each):
 | `health` | `invitations` |
 | `memories` | `metadata` |
 | `model-providers` | `notifications` |
-| `projects` | `prompts` |
-| `relations` | `search` |
-| `support` | `team-email-provider` |
-| `team-settings` | `teams` |
-| `types` | `user` |
-| `webhooks` | |
+| `organizations` | `projects` |
+| `prompts` | `relations` |
+| `search` | `support` |
+| `team-email-provider` | `team-settings` |
+| `teams` | `types` |
+| `user` | `webhooks` |
 
 Shared schema definitions live in `schemas/common.yaml`; other `schemas/*.yaml`
 files mirror the path domains.

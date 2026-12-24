@@ -70,6 +70,10 @@ frontend/src/
   (`pages/teams/TeamRoutes.tsx`) with team-scoped settings under
   `/teams/:id/settings/*` (GitHub App, search ranking, email provider, model
   and embedding providers); `/settings` is personal settings only.
+- **Organization area**: `/organization/members` and `/organization/teams`
+  (`pages/organization/`), gated on the organization's `permissions` through
+  `useOrganizationPermissions`. A user with no organization gets
+  `features/no-organization/` instead of the workspace.
 - **Metadata filter**: `MetadataFilter` (`components/metadata/`), a key/value
   popover with value typeahead, on the Blueprint, Artifact, and Memory list
   pages.

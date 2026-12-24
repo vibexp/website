@@ -4,12 +4,16 @@ Every member of a team has exactly one **role**: **Owner**, **Admin**, or **Memb
 
 Roles are **per team**. You can be the Owner of one team and a Member of another; VibeXP works out your permissions separately for each.
 
+:::note[Team roles and organization roles]
+This page is about roles inside a team. Who may invite people to the instance, create teams and remove someone altogether is decided by a separate [organization role](organization-members-and-roles.md). Organization owners and admins can also manage teams they are not in, without seeing their content.
+:::
+
 ## The three roles
 
 | Role | Who it's for |
 | --- | --- |
-| **Owner** | The person who created the team. Exactly one per team. Can do everything, including deleting the team and handing ownership to someone else. |
-| **Admin** | Trusted people who run the team day to day: invite and remove members, manage projects, moderate feeds. They cannot delete the team or transfer ownership. |
+| **Owner** | The person accountable for the team: whoever created it, or the owner chosen when it was created. Exactly one per team. Can do everything, including deleting the team and handing ownership to someone else. |
+| **Admin** | Trusted people who run the team day to day: add and remove members, manage projects, moderate feeds. They cannot delete the team or transfer ownership. |
 | **Member** | Contributors. They create and edit resources, but don't manage the team or its projects. |
 
 ### Which role should I give someone?
@@ -28,7 +32,7 @@ Roles are **per team**. You can be the Owner of one team and a Member of another
 | Delete the team | ✅ | — | — |
 | Transfer ownership | ✅ | — | — |
 | **Members** | | | |
-| Invite new members | ✅ | ✅ | — |
+| [Add members](organization-members-and-roles.md#add-people-to-a-team) from the organization | ✅ | ✅ | — |
 | Remove members | ✅ | ✅ | — |
 | Change a member's role | ✅ | ✅ | — |
 | **Projects** | | | |
@@ -46,6 +50,8 @@ Roles are **per team**. You can be the Owner of one team and a Member of another
 | Delete their own post | ✅ | ✅ | ✅ |
 | Delete *someone else's* post (moderation) | ✅ | ✅ | — |
 
+Creating a team is not in this table, because it is not a team permission: only [organization owners and admins](organization-members-and-roles.md#create-a-team) can do it. Neither is inviting someone who is not in the organization yet: that is an [organization invitation](organization-members-and-roles.md#invite-people), which can assign teams.
+
 Everyone in a team can **view** the team, its members, its projects and all of its resources. Roles only govern what you can *change*.
 
 Two entries surprise people, so they're worth stating plainly:
@@ -57,7 +63,7 @@ Locking needs no permission of its own: any member can [lock](resource-locking.m
 
 ## Personal workspaces
 
-Your **personal workspace** is a team like any other, with you as its Owner. Because it isn't shared, the team-management actions that need somebody else — inviting members and transferring ownership — aren't offered, and it cannot be deleted.
+Your **personal workspace** is a team like any other, with you as its Owner. Because it isn't shared, the actions that need somebody else (adding members and transferring ownership) aren't offered, and it cannot be deleted. Organization owners and admins cannot open or manage it. If you are removed from the organization, it is kept for [30 days](organization-members-and-roles.md#the-30-day-hold).
 
 ## Managing roles
 
@@ -70,7 +76,7 @@ Admins and Owners can switch any member between **Member** and **Admin** using t
 The **Owner's row cannot be changed here** — ownership is not a role you assign, it's one you transfer. People with a pending invitation can't be changed either: they have no membership until they accept.
 
 :::note[Share a pending invitation link]
-Admins and Owners can copy a shareable accept link (`/invitations/accept/:token`) for a pending invitation from the members list, to hand it over directly if the invitation email never arrives.
+People with a pending organization invitation that assigns this team are in the members list too. Admins and Owners can choose **Copy invite link** there, to hand the link over directly if the invitation email never arrives.
 :::
 
 :::caution
@@ -93,7 +99,7 @@ You cannot undo this yourself — only the new Owner can transfer it back. There
 So:
 
 - Give a key to an automation that only needs to create resources? Its owner being a **Member** is enough.
-- If your key's owner is an **Admin**, anything holding that key can invite members and delete projects. Scope keys to the right person.
+- If your key's owner is an **Admin**, anything holding that key can add and remove members and delete projects. Scope keys to the right person.
 - **Demoting someone changes what their keys and agents can do, immediately.** There's no separate permission list to update.
 
 ## Permission names in the API
@@ -108,6 +114,7 @@ Team payloads from the API carry a `permissions` array listing exactly what *you
   "permissions": [
     "team.update",
     "team.settings.update",
+    "member.add",
     "member.invite",
     "member.remove",
     "member.role.update",
@@ -126,6 +133,8 @@ Team payloads from the API carry a `permissions` array listing exactly what *you
 
 If you're building against the API, **read this array rather than deriving permissions from `role`** — the server owns the matrix, and reading it keeps you correct if it ever changes.
 
+For a team you manage as an organization owner or admin without being in it, `role` is `manager`. That role cannot be assigned, and its permissions cover the team itself, never its content: `team.update`, `team.delete`, `team.settings.update` and the four `member.*` permissions.
+
 The complete set of permission strings:
 
 | Permission | Meaning |
@@ -134,7 +143,8 @@ The complete set of permission strings:
 | `team.delete` | Delete the team |
 | `team.transfer` | Transfer ownership to another member |
 | `team.settings.update` | Change team-level settings such as search ranking, and create, rename or delete [custom statuses](statuses.md) |
-| `member.invite` | Invite new members |
+| `member.add` | Add members of the organization to the team |
+| `member.invite` | Invite people by email through the deprecated team invitation endpoints. Use an [organization invitation](organization-members-and-roles.md#invite-people) instead |
 | `member.remove` | Remove members from the team |
 | `member.role.update` | Change a member's role |
 | `project.create` | Create a project in the team |

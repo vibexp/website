@@ -95,7 +95,7 @@ You're all set! Here's what you can do next:
 - **Add Memories**: Store project context and preferences
 - **Connect Agents**: Integrate A2A-compatible AI agents
 
-Working with a team? Members can [comment](comments.md) on artifacts, memories, prompts, and blueprints, and team access is governed by [roles and permissions](team-roles-and-permissions.md).
+Working with a team? Members can [comment](comments.md) on artifacts, memories, prompts, and blueprints, and team access is governed by [roles and permissions](team-roles-and-permissions.md). To bring people in, see [Organization members & roles](organization-members-and-roles.md#invite-people).
 
 ## Core Concepts
 
