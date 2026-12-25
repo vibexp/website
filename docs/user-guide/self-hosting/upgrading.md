@@ -36,6 +36,15 @@ in between.
 
 ## Breaking changes
 
+### Security fix for records of another team (v0.23.2)
+
+**Update to v0.23.2 now** if your teams have members who should not be able to delete each other's work. In v0.3.0 to v0.23.1, a team member could move a colleague's artifact or blueprint into a project of another team, and delete it together with that project. The [security advisory](https://github.com/vibexp/vibexp/security/advisories/GHSA-w277-vrgj-4hjf) has the details and a query to find affected records.
+
+Updating is a straight image bump. Two things to know:
+
+- **Look for past cases soon.** The audit log keeps events for 2 weeks by default. Raise the retention first, then follow the steps in the advisory.
+- **A delete can now be refused** when a project, team or user still holds a record of another team. The server log names the record. A member of that record's team can move it to one of their own projects.
+
 ### Security fix for app connections (v0.23.1)
 
 **Update to v0.23.1 now** if AI tools or the CLI sign in to your VibeXP through the browser. In v0.3.0 to v0.23.0, someone could get a signed-in user to open a link and then connect their own app as that user. The [security advisory](https://github.com/vibexp/vibexp/security/advisories/GHSA-qcxw-gg3w-246f) has the details.
