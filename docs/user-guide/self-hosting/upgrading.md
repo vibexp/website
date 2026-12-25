@@ -36,6 +36,17 @@ in between.
 
 ## Breaking changes
 
+### Security fix for app connections (v0.23.1)
+
+**Update to v0.23.1 now** if AI tools or the CLI sign in to your VibeXP through the browser. In v0.3.0 to v0.23.0, someone could get a signed-in user to open a link and then connect their own app as that user. The [security advisory](https://github.com/vibexp/vibexp/security/advisories/GHSA-qcxw-gg3w-246f) has the details.
+
+Updating is a straight image bump, but it does not end access that someone already has. If you think a user opened such a link:
+
+1. The user changes their password with **Also revoke API keys and connected tools** selected. This disconnects every tool and deletes their API keys.
+2. They connect the tools they use again and create new API keys.
+
+An instance admin can suspend the account to stop its access until then.
+
 ### Organization settings (v0.23.0)
 
 This release moves the shared settings of teams up to the organization: model and embedding providers, email provider, GitHub App, statuses, artifact types, search ranking, AI summary and resource freshness. See [Organization settings](../organization-settings.md). **Which settings apply does not change at the upgrade**, except for who may edit embedding providers.
