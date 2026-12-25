@@ -40,7 +40,7 @@ in between.
 
 **API keys and connected tools reach one organization.** Existing keys and connections move to the default organization and keep working. If your instance has only that one, nothing changes for your users. Tokens of an external issuer (`auth.api_oauth.issuer`) count as the default organization, and the user must be a member of it. See [API keys](../integrations/api-keys.md#one-key-one-organization) and [MCP](../mcp-server.md#one-connection-one-organization).
 
-**Scripts that use an API key** can no longer approve app connections or accept and decline invitations. Both need a browser session and answer 403.
+**Scripts that use an API key** can no longer approve app connections or accept and decline invitations. Both need a browser session and answer 403. With a key, `GET /api/v1/invitations/pending` lists only invitations to the key's organization.
 
 **The audit log is split.** Events of teams and organizations are now in [Organization → Audit log](../organization-members-and-roles.md#the-organizations-audit-log), for the organization's owners and admins. The instance's log keeps sign-ins, accounts and instance settings, and `GET /api/v1/admin/audit-events` no longer takes `organization_id`. Events of private workspaces cannot be read any more. If you export the log with a script, add the organization's export.
 
@@ -71,11 +71,13 @@ Invitation links that were already emailed keep working. A link that cannot be u
 - resource counts and configuration flags in the list of teams
 - private workspaces, which the organization's pages never show
 
-**Deleting a user keeps their work in shared teams.** Before v0.24.0 the delete also removed everything the user had created, and every project they had created with all records in it. Now the content stays, written by "Deleted user". The account, its sign-ins, API keys and memberships, and the private workspace are removed. Three things follow:
+**Deleting a user keeps their work in shared teams.** Before v0.24.0 the delete also removed everything the user had created, and every project they had created with all records in it. Now the content stays, written by "Deleted user". The account, its sign-ins, API keys and memberships, and the private workspace are removed. Good to know:
 
 - An owner of a shared team cannot be deleted until the team has a new owner, also when they are its only member.
 - `GET /api/v1/admin/users/{id}` answers with status `deleted` afterwards, not 404. Deleting such an account again answers 409.
 - Share links to the user's prompts end, and credentials stored in their agents are cleared. From v0.24.0 this also happens when an account is retired automatically. Accounts retired before the upgrade are not touched.
+- Notifications that others already received keep showing the name until they expire. An email address on the sign-in allowlist stays there; remove it if the person must not sign up again.
+- The user totals of the instance admin dashboard no longer count deleted accounts.
 
 **Records in another team's project move to their own team.** Older versions could store a record in a project or feed of another team (see [v0.23.2](#security-fix-for-records-of-another-team-v0232)). The upgrade moves such a record to the oldest project or feed of its own team. Nothing is deleted, and content, version, lock and edit date stay. If a blueprint's path is taken there, the moved one gets a suffix, such as `CLAUDE-2.md`. The table `misplaced_record_moves` lists every move. To see beforehand how many records will move, run the query in the [advisory](https://github.com/vibexp/vibexp/security/advisories/GHSA-w277-vrgj-4hjf).
 
