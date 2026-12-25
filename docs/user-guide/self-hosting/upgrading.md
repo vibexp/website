@@ -40,7 +40,7 @@ in between.
 
 **API keys and connected tools reach one organization.** Existing keys and connections move to the default organization and keep working. If your instance has only that one, nothing changes for your users. Tokens of an external issuer (`auth.api_oauth.issuer`) count as the default organization, and the user must be a member of it. See [API keys](../integrations/api-keys.md#one-key-one-organization) and [MCP](../mcp-server.md#one-connection-one-organization).
 
-**Scripts that use an API key** can no longer approve app connections or accept and decline invitations. Both need a browser session and answer 403. With a key, `GET /api/v1/invitations/pending` lists only invitations to the key's organization.
+**Scripts that use an API key** can no longer approve app connections or open, accept and decline invitations. Both need a browser session and answer 403. With a key, `GET /api/v1/invitations/pending` lists only invitations to the key's organization.
 
 **The audit log is split.** Events of teams and organizations are now in [Organization → Audit log](../organization-members-and-roles.md#the-organizations-audit-log), for the organization's owners and admins. The instance's log keeps sign-ins, accounts and instance settings, and `GET /api/v1/admin/audit-events` no longer takes `organization_id`. Events of private workspaces cannot be read any more. If you export the log with a script, add the organization's export.
 
