@@ -154,10 +154,9 @@ for the model, and those apply to every team: see
 Both provider types have team-scoped REST endpoints:
 
 ```bash
-# Embedding providers (writes answer 403 since v0.23.0, deprecated)
-GET|POST   /api/v1/{team_id}/settings/embedding-providers
-GET|PUT|DELETE /api/v1/{team_id}/settings/embedding-providers/{id}
-POST       /api/v1/{team_id}/settings/embedding-providers/validate
+# Embedding providers (read-only since v0.24.0: the organization sets them)
+GET        /api/v1/{team_id}/settings/embedding-providers
+GET        /api/v1/{team_id}/settings/embedding-providers/{id}
 GET        /api/v1/{team_id}/settings/embedding-providers/coverage
 POST       /api/v1/{team_id}/settings/embedding-providers/{id}/reprocess
 DELETE     /api/v1/{team_id}/settings/embedding-providers/embeddings
