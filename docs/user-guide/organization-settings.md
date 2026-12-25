@@ -8,7 +8,7 @@ Organization **owners** and **admins** (the `org.settings.update` permission, se
 
 An organization role gives no say over a team's own settings, and a team role gives none over the organization's. The team pages show what a team inherits; see [What a team sees](#what-a-team-sees).
 
-Every change is recorded in the instance's audit log, which instance admins open in the admin area, as **Organization settings changed**, without any key or password. A switch-over to the organization's embedding provider records **Embedding switch-over started**, **completed** and **failed**; private workspaces are counted there, not named.
+Every change is recorded in the [organization's audit log](organization-members-and-roles.md#the-organizations-audit-log) (before v0.24.0: the instance's audit log) as **Organization settings changed**, without any key or password. A switch-over to the organization's embedding provider records **Embedding switch-over started**, **completed** and **failed**; private workspaces are counted there, not named.
 
 ## How a setting is resolved
 

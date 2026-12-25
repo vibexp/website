@@ -76,7 +76,7 @@ Admins and Owners can switch any member between **Member** and **Admin** using t
 The **Owner's row cannot be changed here** — ownership is not a role you assign, it's one you transfer. People with a pending invitation can't be changed either: they have no membership until they accept.
 
 :::note[Share a pending invitation link]
-People with a pending organization invitation that assigns this team are in the members list too. Admins and Owners can choose **Copy invite link** there, to hand the link over directly if the invitation email never arrives.
+The members list shows members only. Pending invitations, including those that assign this team, are on [**Organization → Members**](organization-members-and-roles.md#pending-invitations).
 :::
 
 :::caution
@@ -115,7 +115,6 @@ Team payloads from the API carry a `permissions` array listing exactly what *you
     "team.update",
     "team.settings.update",
     "member.add",
-    "member.invite",
     "member.remove",
     "member.role.update",
     "project.create",
@@ -144,7 +143,6 @@ The complete set of permission strings:
 | `team.transfer` | Transfer ownership to another member |
 | `team.settings.update` | Change team-level settings such as search ranking, and create, rename or delete [custom statuses](statuses.md) |
 | `member.add` | Add members of the organization to the team |
-| `member.invite` | Invite people by email through the deprecated team invitation endpoints. Use an [organization invitation](organization-members-and-roles.md#invite-people) instead |
 | `member.remove` | Remove members from the team |
 | `member.role.update` | Change a member's role |
 | `project.create` | Create a project in the team |

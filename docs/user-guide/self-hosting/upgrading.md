@@ -36,6 +36,49 @@ in between.
 
 ## Breaking changes
 
+### Keys, connections and the audit log belong to an organization (v0.24.0)
+
+**API keys and connected tools reach one organization.** Existing keys and connections move to the default organization and keep working. If your instance has only that one, nothing changes for your users. Tokens of an external issuer (`auth.api_oauth.issuer`) count as the default organization, and the user must be a member of it. See [API keys](../integrations/api-keys.md#one-key-one-organization) and [MCP](../mcp-server.md#one-connection-one-organization).
+
+**Scripts that use an API key** can no longer approve app connections or accept and decline invitations. Both need a browser session and answer 403.
+
+**The audit log is split.** Events of teams and organizations are now in [Organization → Audit log](../organization-members-and-roles.md#the-organizations-audit-log), for the organization's owners and admins. The instance's log keeps sign-ins, accounts and instance settings, and `GET /api/v1/admin/audit-events` no longer takes `organization_id`. Events of private workspaces cannot be read any more. If you export the log with a script, add the organization's export.
+
+**Do not run old and new versions side by side** for longer than the upgrade takes: an old instance cannot issue or refresh tokens after the migration.
+
+**Removed endpoints:**
+
+| Removed | Use instead | Now answers |
+| --- | --- | --- |
+| `POST /api/v1/teams/{id}/invitations` | `POST /api/v1/organizations/{organization_id}/invitations` with `team_assignments`, or `POST /api/v1/teams/{id}/members` for people already in the organization | 404 |
+| `GET /api/v1/teams/{id}/invitations` | `GET /api/v1/organizations/{organization_id}/invitations` | 404 |
+| `DELETE /api/v1/teams/{id}/invitations/{invitation_id}` | Revoke the organization's invitation | 404 |
+| Create, update, delete and validate on `/api/v1/{team_id}/embedding-providers` and `/api/v1/{team_id}/settings/embedding-providers` | The organization's embedding provider | 405 |
+| `POST /api/v1/{team_id}/settings/embedding-providers/copy` | None: one provider per organization | 405 |
+| `POST /api/v1/{team_id}/settings/model-providers/copy` | The organization's model providers | 405 |
+
+Invitation links that were already emailed keep working. A link that cannot be used any more answers 404, whatever the reason; before, it could be 409 or 410. The permission `member.invite` is gone from a team's `permissions`: check `member.add` for a team and `org.member.invite` for invitations.
+
+**Deprecated, still working:** the instance-wide lists and details of users, teams and projects under `/api/v1/admin`, except `GET /api/v1/admin/users/{id}` and the CSV exports. Use the endpoints under `/api/v1/organizations/{organization_id}`.
+
+**Users, teams and projects moved in the web app** from the instance admin portal to the Organization area. Old addresses redirect. These parts are no longer in the web app:
+
+- the CSV export buttons on the three lists (the endpoints stay) and their saved filters
+- the list of accounts that are in no organization
+- a user's activity timeline, most accessed resources and breakdown by project
+- a project's most accessed resources, description, git URL and homepage
+- the count, date, owner, status and provider filters, and the column chooser
+- resource counts and configuration flags in the list of teams
+- private workspaces, which the organization's pages never show
+
+**Smaller API changes:**
+
+- Activities and notifications read with an API key or an MCP token cover that organization only.
+- `GET /api/v1/{team_id}/prompts/labels` returns the labels of all prompts in the team, not only your own.
+- `POST /api/v1/{team_id}/projects` answers 400 if the body names another `team_id` than the path.
+- Changing a team you have no access to answers 404 instead of 403.
+- Artifact types can only be copied between teams of the same organization.
+
 ### Security fix for records of another team (v0.23.2)
 
 **Update to v0.23.2 now** if your teams have members who should not be able to delete each other's work. In v0.3.0 to v0.23.1, a team member could move a colleague's artifact or blueprint into a project of another team, and delete it together with that project. The [security advisory](https://github.com/vibexp/vibexp/security/advisories/GHSA-w277-vrgj-4hjf) has the details and a query to find affected records.

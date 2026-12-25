@@ -1,6 +1,6 @@
 # Instance Admin Portal
 
-The **instance admin portal** gives operators of a self-hosted VibeXP an instance-wide view of stats, users, teams and projects, and the instance's own settings. It is meant for whoever runs the deployment, not for day-to-day team collaboration.
+The **instance admin portal** gives operators of a self-hosted VibeXP instance-wide counts, the instance's audit log and the instance's own settings. It is meant for whoever runs the deployment, not for day-to-day team collaboration.
 
 ## Instance admin vs team roles
 
@@ -67,10 +67,17 @@ See [Authentication & MCP Auth](authentication.md) for how sign-in is configured
 Instance admins get an **`/admin` portal** in the web app, reachable from the **Admin Portal** entry in the user menu:
 
 - **Dashboard**: instance-wide counts (users, teams, prompts, artifacts, memories) and the running backend version.
-- **Users**: a list of all users with their team counts, and a detail view showing each user's team memberships and role per team. Since v0.16.0 an admin can also create users before they sign in, hand over setup links, and reset or remove passwords: see [Email and Password Sign-In](password-sign-in.md#create-users-and-hand-over-setup-links).
-  Removing someone who left is better done on **Organization → Members**: it keeps their private workspace for 30 days, so it can be [restored or transferred](../organization-members-and-roles.md#the-30-day-hold). An account retired after those 30 days stays in this list as "Deleted user", with an address ending in `@deleted.invalid`, and cannot be suspended, reactivated or given a sign-in link. The only owner of the organization cannot be deleted: make someone else an owner first.
-- **Teams**: a list of all teams with owner and member count, and a detail view showing the owner and full member list.
-- **Projects**: a list of every project on the instance.
+- **Audit log**: sign-ins, account changes and instance settings. Events of teams and organizations are in the [organization's audit log](../organization-members-and-roles.md#the-organizations-audit-log) since v0.24.0. The retention of both is set here, under **Settings** → **Audit log**: 2 weeks by default, up to 52.
+
+### Users, teams and projects
+
+Since v0.24.0 these pages are in the **Organization** area: see [Look at members, teams and projects](../organization-members-and-roles.md#look-at-members-teams-and-projects). Old `/admin` addresses open the matching page there.
+
+Accounts stay with instance admins. On **Organization → Members** they have **New user**, to create a user before the first sign-in (see [Email and Password Sign-In](password-sign-in.md#create-users-and-hand-over-setup-links)). A member's page has an **Account** tab for them, to edit, suspend or delete the account, hand over sign-in links and change notification settings. These actions apply to the whole instance.
+
+Removing someone who left is better done on **Organization → Members**: it keeps their private workspace for 30 days, so it can be [restored or transferred](../organization-members-and-roles.md#the-30-day-hold). A retired account is shown as "Deleted user" and cannot be suspended, reactivated or given a sign-in link. The only owner of the organization cannot be deleted: make someone else an owner first.
+
+### Settings
 
 Since v0.15.0 the portal is also where the instance's settings are edited, under **Settings**:
 

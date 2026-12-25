@@ -29,7 +29,7 @@ Open **Organization** in the sidebar. Everyone sees **Members**, the directory w
 | Change organization settings | Yes | Yes | No | `org.settings.update` |
 | Read the organization's audit log | Yes | Yes | No | `org.audit.read` |
 
-`org.settings.update` opens [Organization settings](organization-settings.md) (since v0.23.0). `org.update` and `org.audit.read` are defined, but no page or endpoint uses them yet. Changes to the organization are recorded in the instance's audit log, which only instance admins can open.
+`org.settings.update` opens [Organization settings](organization-settings.md) (since v0.23.0), and `org.audit.read` opens the [audit log](#the-organizations-audit-log) (since v0.24.0). `org.update` is defined, but no page or endpoint uses it yet.
 
 ### Who is an owner to begin with
 
@@ -121,6 +121,32 @@ The team's Owner and Admins can do this, and so can organization owners and admi
 3. Pick their role in the team, **Member** or **Admin**, and confirm.
 
 They are in the team right away, with no invitation to accept, and each gets a notification in the app. Someone who is not in the organization does not show up in the search: [invite them](#invite-people) and assign the team in the invitation.
+
+## Look at members, teams and projects
+
+Since v0.24.0 the Organization area has a page for each member, team and project. They replace the lists that were in the instance admin portal.
+
+| Page | Shows | Needs |
+| --- | --- | --- |
+| A member | Counts and charts of their work in the organization's teams, their teams, and a button to email them a setup or password reset link | `org.member.role.update` |
+| A team (**View configuration** on **Teams**) | Its members and its configuration, read-only | `org.team.manage` |
+| **Projects**, and a project | Every project of the shared teams, with search and a team filter; charts and configuration of one project | `org.team.manage` |
+
+The pages show numbers and settings, never what a team wrote. Private workspaces are left out everywhere. A project appears with its name and slug only, without its description or repository.
+
+**Setup and reset links** go to the member's mailbox only. They are never shown to the admin, because an account can belong to several organizations. The instance needs an [email provider](self-hosting/instance-email.md). A link cannot be sent to yourself, to an instance admin or to a suspended account, and only an owner can send one to an owner.
+
+Instance admins see an extra **Account** tab on a member's page, to edit, suspend or delete the account. Those actions apply to the whole instance, not only to this organization.
+
+## The organization's audit log
+
+**Organization → Audit log** (since v0.24.0) lists what happened in the organization and its shared teams: who did what, when and from where. Owners and admins can filter it and export it as CSV. Everyone else gets no tab and "Page not found".
+
+- **Private workspaces never appear.** If a removed person's workspace was transferred to the organization, only events since the transfer show.
+- **Instance events are elsewhere.** Sign-ins, account changes and instance settings stay in the instance admin portal, which no longer shows events of teams and organizations.
+- **Retention** is set once for the whole instance, by an instance admin. By default events are deleted after 2 weeks.
+
+In the API: `GET /api/v1/organizations/{organization_id}/audit-events` and `.../audit-events/export`.
 
 ## Remove someone from the organization
 
