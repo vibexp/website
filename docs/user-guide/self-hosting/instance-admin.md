@@ -75,7 +75,7 @@ Since v0.24.0 these pages are in the **Organization** area: see [Look at members
 
 Accounts stay with instance admins. On **Organization → Members** they have **New user**, to create a user before the first sign-in (see [Email and Password Sign-In](password-sign-in.md#create-users-and-hand-over-setup-links)). A member's page has an **Account** tab for them, to edit, suspend or delete the account, hand over sign-in links and change notification settings. These actions apply to the whole instance.
 
-Removing someone who left is better done on **Organization → Members**: it keeps their private workspace for 30 days, so it can be [restored or transferred](../organization-members-and-roles.md#the-30-day-hold). A retired account is shown as "Deleted user" and cannot be suspended, reactivated or given a sign-in link. The only owner of the organization cannot be deleted: make someone else an owner first.
+Removing someone who left is better done on **Organization → Members**: it keeps their private workspace for 30 days, so it can be [restored or transferred](../organization-members-and-roles.md#the-30-day-hold). Deleting an account removes it and its private workspace at once; what the person created in shared teams stays, written by "Deleted user". They must not own a shared team at that point. A deleted or retired account is shown as "Deleted user" and cannot be suspended, reactivated or given a sign-in link. The only owner of the organization cannot be deleted: make someone else an owner first.
 
 ### Settings
 
