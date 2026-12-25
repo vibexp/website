@@ -44,6 +44,8 @@ in between.
 
 **The audit log is split.** Events of teams and organizations are now in [Organization → Audit log](../organization-members-and-roles.md#the-organizations-audit-log), for the organization's owners and admins. The instance's log keeps sign-ins, accounts and instance settings, and `GET /api/v1/admin/audit-events` no longer takes `organization_id`. Events of private workspaces cannot be read any more. If you export the log with a script, add the organization's export.
 
+**Back up the database first.** v0.23.x does not start on a database that v0.24.0 has migrated. Going back means restoring a backup.
+
 **Do not run old and new versions side by side** for longer than the upgrade takes: an old instance cannot issue or refresh tokens after the migration.
 
 **Removed endpoints:**

@@ -13,8 +13,6 @@ and can only be removed. Support mail uses the instance provider, and
 [organization invitations](../organization-members-and-roles.md#invite-people)
 the organization's or the instance's, never the team's, also when the invitation
 assigns the team.
-The exception is an invitation sent through the deprecated team invitation
-endpoint of the API, which goes through the team's provider.
 
 If the team has no provider **and** neither the organization nor the instance has one,
 the team's mail is discarded: it is not queued, and no error is shown. An
