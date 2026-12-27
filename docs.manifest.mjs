@@ -135,6 +135,8 @@ export const PAGES = [
     description: "Sign in to a self-hosted VibeXP with Google Workspace and restrict it to your domain. Group-based instance admins are not available, because Google puts no groups in the ID token." },
   { file: "user-guide/self-hosting/instance-admin.md", slug: "user-guide/self-hosting/instance-admin", label: "Instance Admin Portal", group: "selfhost",
     description: "Give instance-wide operators the admin portal on your self-hosted VibeXP: root admins from the configuration, admins granted in the admin area, and what the portal shows and configures." },
+  { file: "user-guide/self-hosting/organizations.md", slug: "user-guide/self-hosting/organizations", label: "Running Several Organizations", group: "selfhost",
+    description: "Run several isolated organizations on one self-hosted VibeXP instance: create organizations and appoint owners, suspend and delete with a 30-day hold, move teams between organizations, sign-up rules, and what instance admins can and cannot see." },
   { file: "user-guide/self-hosting/site-info.md", slug: "user-guide/self-hosting/site-info", label: "Site Info (Branding)", group: "selfhost",
     description: "Brand your self-hosted VibeXP in Admin, Settings, Site info: company name, contact email, website, support, terms and privacy links, and light and dark logos. What each value shows, what happens when it is empty, and the VibeXP attribution that always remains." },
   { file: "user-guide/self-hosting/lockout-recovery.md", slug: "user-guide/self-hosting/lockout-recovery", label: "Lockout Recovery", group: "selfhost",
