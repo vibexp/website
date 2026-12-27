@@ -50,6 +50,10 @@ The mode decides who can get a **new** account. Accounts that already exist are 
 
 Under **Invitation only**, a provider sign-in that would create an account is accepted only when the provider reports the email address as **verified** and the address either has a pending organization invitation or is a [root admin](instance-admin.md#root-admins-and-granted-admins).
 
+:::note[More than one organization]
+Once an instance has **two or more organizations**, every new account requires a pending organization invitation (to a verified email address) regardless of whether **Registration** is set to **Open** or **Invitation only**. Root admins remain exempt. See [Sign-up behaviour with more than one organization](organizations.md#sign-up-behaviour-with-more-than-one-organization).
+:::
+
 :::caution[A root admin's first sign-in needs a verified email]
 A root admin is exempt from needing an invitation, but not from needing a verified email. A generic OpenID Connect provider that omits the `email_verified` claim, or an account whose primary email is unverified at the provider, gets "Sign-up is by invitation only" for a root admin who has no account yet. Either sign in once while the mode is still **Open** and switch afterwards, or use a provider that reports verified addresses (Google does; GitHub does for a verified primary email).
 :::

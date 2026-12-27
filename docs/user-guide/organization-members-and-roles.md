@@ -1,8 +1,8 @@
 # Organization members & roles
 
-An **organization** is the level above teams. Everyone on a VibeXP instance belongs to it, and it owns every team. Since v0.22.0 the web app has an **Organization** area, where owners and admins invite people, create and staff teams, and remove people who leave.
+An **organization** is the level above teams. Everyone on a VibeXP instance belongs to at least one organization, and each organization owns its teams, settings, audit log and credentials. Since v0.22.0 the web app has an **Organization** area, where owners and admins invite people, create and staff teams, and remove people who leave.
 
-There is one organization per instance, created for you with the name "Default organization". Every new account joins it as a **Member**, however the account was made.
+Every instance starts with one organization named "Default organization". Since v0.25.0, an [instance admin](self-hosting/organizations.md) can create more organizations on the same instance, and one account can belong to several of them.
 
 Open **Organization** in the sidebar. Everyone sees **Members**, the directory with each person's name, email address, role and number of teams. Owners and admins also see **Teams**.
 
@@ -183,6 +183,31 @@ During the hold, signing in does not let a removed person back into the organiza
 ### If you were removed
 
 You can still sign in. The page **You are not a member of any organization** lists your pending invitations, with **Accept** and **Decline**, if your email address is verified; otherwise use the link in the invitation email. Accept an invitation, or ask an organization admin to restore or invite you. If nothing happens for 30 days, your account is retired as described above.
+
+## Belonging to several organizations
+
+When your account belongs to more than one organization on the same instance, the web app works in **one organization at a time** so teams, projects, search results and settings never mix.
+
+### Switching organizations
+
+- An **organization switcher** appears in the sidebar above the team switcher. If you belong to only one organization, the switcher stays hidden.
+- Switching organizations clears the selected team and project, opens the new organization's default team (or first team), and saves your choice on the server (`PUT /api/v1/account/last-organization`) so your next visit opens where you left off.
+- Opening a direct link to a team in another organization you belong to names that organization and offers a button to switch straight to it.
+- Accepting an invitation to another organization switches you into it automatically.
+- Opening a notification link from another organization switches to that organization before opening the page.
+
+### Private workspaces and default teams per organization
+
+Each organization membership has its **own private workspace** and its **own default team**:
+
+- Joining a second organization creates a separate private workspace there; nothing in your first organization's private workspace is visible in the second.
+- If you are removed from one organization, only that organization's private workspace is frozen for 30 days. Your other organizations and their private workspaces are unaffected.
+- If an organization you belong to is suspended by an instance admin, the app opens another active organization you belong to. If it was your only organization, you see a page explaining that it is suspended.
+
+### Notifications, API keys and connected tools
+
+- **Notifications and digests** are grouped per organization and sent through each organization's email provider. You receive no notifications from an organization you left or one that is suspended.
+- **API keys, MCP connections and CLI contexts** each belong to **one organization**. To work across two organizations from the terminal or an AI assistant, create a key or connect once per organization (in the CLI, logging in to a second organization creates a second context automatically). See [API Keys](integrations/api-keys.md#one-key-one-organization) and [MCP Server Integration](mcp-server.md#one-connection-one-organization).
 
 ## In the API
 

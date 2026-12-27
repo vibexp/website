@@ -22,7 +22,7 @@ VibeXP provides a comprehensive suite of tools designed to enhance your AI workf
 - **Embedding & Model Providers** - Bring your own AI endpoints per team, powering semantic search and LLM access
 - **API Keys** - Secure access for your favorite development tools
 
-Self-hosting? Instance-wide operators get an [instance admin portal](self-hosting/instance-admin.md) for stats, user/team/project management, and account suspension.
+Self-hosting? Instance-wide operators get an [instance admin portal](self-hosting/instance-admin.md) for instance stats, settings, account actions, and [running several organizations](self-hosting/organizations.md).
 
 ## Why Choose VibeXP?
 
