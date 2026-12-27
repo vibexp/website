@@ -40,7 +40,7 @@ in between.
 
 This release enables multiple isolated organizations on one instance: see [Running Several Organizations](organizations.md) and [Belonging to several organizations](../organization-members-and-roles.md#belonging-to-several-organizations). On a single-organization instance nothing changes for everyday users, except the admin API and account-deletion changes below.
 
-**Back up the database first.** The upgrade runs migrations `033`–`035` (per-membership default team, owner invitations, organization deletion guard). v0.24.x does not start on the migrated database; going back means restoring a backup.
+**Back up the database first.** The upgrade runs migrations `032`–`035` (including the multi-organization migrations `033`–`035`: per-membership default team, owner invitations, organization deletion guard). v0.24.x does not start on the migrated database; going back means restoring a backup.
 
 **27 deprecated `/api/v1/admin` endpoints are removed.** The instance-wide lists, details, analytics, configuration reads and CSV exports for users, teams and projects under `/api/v1/admin` (plus `GET /api/v1/admin/users/{id}/notification-preferences`) are gone. Use the endpoints under `/api/v1/organizations/{organization_id}` instead. To find an account by email as an instance admin, use the new `POST /api/v1/admin/users/lookup`.
 
@@ -64,7 +64,7 @@ This release enables multiple isolated organizations on one instance: see [Runni
 
 **Per-organization default team (`GET /api/v1/auth/me`):**
 
-- `users.default_team_id` is **deprecated** (scheduled for removal after one minor). Read `organizations[].default_team_id` instead, along with `last_organization_id` and `organizations[].status`.
+- Top-level `default_team_id` on `GET /api/v1/auth/me` is **deprecated** (scheduled for removal after one minor). Read `organizations[].default_team_id` instead, along with `last_organization_id` and `organizations[].status`.
 - Browser sessions record the active organization with `PUT /api/v1/account/last-organization`; API keys and OAuth/MCP tokens receive `403` there and keep the organization in their own context.
 
 **Notifications and digests are per organization.** Digests are grouped per organization and sent through that organization's email provider, and notifications from suspended or left organizations are hidden and not delivered.

@@ -33,11 +33,13 @@ Open **Organization** in the sidebar. Everyone sees **Members**, the directory w
 
 ### Who is an owner to begin with
 
-Owners come from the [instance admins](self-hosting/instance-admin.md):
+For the **default organization**, while it is the only organization on the instance, owners come from the [instance admins](self-hosting/instance-admin.md):
 
-- When the server starts and the organization has no owner, every current instance admin becomes one.
+- When the server starts and the default organization has no owner, every current instance admin becomes one.
 - A root admin (named in the server configuration) becomes an owner the first time they sign in with a verified email address.
 - Someone made an instance admin later becomes an organization **Admin**.
+
+Once a second organization exists, signing in as a root admin or being granted instance admin no longer adds anyone to the default organization. Every additional organization gets its first owner from the owner invitation sent when an instance admin creates it: see [Create an organization and its first owner](self-hosting/organizations.md#create-an-organization-and-its-first-owner).
 
 After that the two roles are separate. Losing the instance admin role does not change the organization role, and an organization owner gets no access to the admin portal.
 

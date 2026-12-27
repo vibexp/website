@@ -26,8 +26,8 @@ From the menu on an organization's row in **Admin Portal → Organizations**:
 
 - **Rename** changes the organization's display name (`PATCH /api/v1/admin/organizations/{organization_id}`). Its slug never changes.
 - **Appoint owner** (`POST /api/v1/admin/organizations/{organization_id}/owners`) takes an email address:
-  - If the address belongs to an active member of the organization, they become an **Owner** at once. You can optionally tick **Demote current owners** to move the existing owners to **Admin** in the same step.
-  - Otherwise, the server sends an owner invitation (replacing any pending one for that address) and shows the one-time invitation link. **Demote current owners** is only available when promoting an active member, so an organization always has an owner.
+  - If the address belongs to an active member of the organization, they become an **Owner** at once. You can optionally tick **Demote current owners to admins** to move the existing owners to **Admin** in the same step.
+  - Otherwise, the server sends an owner invitation (replacing any pending one for that address) and shows the one-time invitation link. **Demote current owners to admins** is only available when promoting an active member, so an organization always has an owner.
 
 Pending and expired owner invitations appear on the organization's row in **Admin Portal → Organizations** (email and expiry, never the token). Inside the organization, only an owner can revoke an owner invitation, and nobody there can resend it.
 
@@ -56,7 +56,7 @@ Choose **Reactivate** (`POST /api/v1/admin/organizations/{organization_id}/react
 
 ### Schedule deletion and the 30-day hold
 
-Choose **Schedule deletion** on a **suspended** organization (`POST /api/v1/admin/organizations/{organization_id}/deletion`). The organization is marked for deletion **30 days** ahead, with the date shown in **Purged on**.
+Choose **Schedule deletion** on a **suspended** organization (`POST /api/v1/admin/organizations/{organization_id}/deletion`). The organization is marked for deletion **30 days** ahead, with the purge date shown under **Status**.
 
 Until that date passes, you can choose **Cancel deletion** (`DELETE /api/v1/admin/organizations/{organization_id}/deletion`). Once the 30 days pass, a daily job purges the organization permanently:
 
@@ -71,7 +71,7 @@ An instance admin can move a shared team — with all its projects, prompts, blu
 Open **Move team** in **Admin Portal → Organizations**:
 
 1. Pick the active **Source organization** and **Destination organization**, and enter the **Team ID** (UUID). Optionally provide a new **Slug** (if the slug is taken in the destination) or a **New owner user ID** (when the current owner is not in the destination).
-2. Run **Dry run**. The server executes the move in a rolled-back transaction and returns the exact impact report: members staying and losing access, owner change, search and embedding impact, team override policy differences, custom statuses and artifact types, and how many members need new API keys or MCP connections.
+2. Run **Preview move (dry run)**. The server executes the move in a rolled-back transaction and returns the exact impact report: members staying and losing access, owner change, search and embedding impact, team override policy differences, custom statuses and artifact types, and how many members need new API keys or MCP connections.
 3. Review the report and confirm the move.
 
 What happens when the team moves:
