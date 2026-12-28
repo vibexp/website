@@ -57,9 +57,9 @@ frontend/src/
 ## Notable UI surfaces
 
 - **Instance-admin portal**: the `/admin` routes behind a `RequireInstanceAdmin`
-  route guard (`routes.tsx`), in their own shell (`pages/admin/`): a metrics
-  dashboard plus users (filtering, suspension, guarded delete), teams, and
-  projects management.
+  route guard, in their own shell (`pages/admin/`): a metrics dashboard,
+  organizations, account lookup by email, the audit log and the instance
+  settings.
 - **Metadata editor**: `MetadataEditor` (`components/metadata/`) for editable
   key-value metadata on Blueprint, Artifact, and Memory forms.
 - **Resource comments**: `components/comments/`, a detail-page sidebar panel, an
@@ -70,6 +70,13 @@ frontend/src/
   (`pages/teams/TeamRoutes.tsx`) with team-scoped settings under
   `/teams/:id/settings/*` (GitHub App, search ranking, email provider, model
   and embedding providers); `/settings` is personal settings only.
+- **Organization area**: `/organization/members` and `/organization/teams`
+  (`pages/organization/`), gated on the organization's `permissions` through
+  `useOrganizationPermissions`. A user with no organization gets
+  `features/no-organization/` instead of the workspace.
+- **One organization at a time**: `features/organization-scope/` mounts the team
+  and project contexts for the current organization, so nothing held in them
+  survives a switch to another one.
 - **Metadata filter**: `MetadataFilter` (`components/metadata/`), a key/value
   popover with value typeahead, on the Blueprint, Artifact, and Memory list
   pages.

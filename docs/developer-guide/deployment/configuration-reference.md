@@ -136,11 +136,12 @@ once a provider is, as described in the
 ## Optional services
 
 - **Semantic search** — embeddings run in-process; vector width is fixed at
-  **1024**. Embedding providers are configured **per team in the app** (model,
+  **1024**. The embedding provider is configured **per organization in the app** (model,
   chunk sizing, concurrency, request batch size and timeout, and
   query/document prefixes included), not via environment.
-- **Model providers**: per-team OpenAI-compatible LLM endpoints, also managed
-  in the app with encrypted API keys.
+- **Model providers**: OpenAI-compatible LLM endpoints of the organization, or
+  of a team where the organization allows it, also managed in the app with
+  encrypted API keys.
 - **File attachments**: pick an object store (local filesystem, S3-compatible
   such as MinIO, or GCS) with `STORAGE_BACKEND` and its variables. See
   [Docker & Compose](docker.md#optional-file-attachments).

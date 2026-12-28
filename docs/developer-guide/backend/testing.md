@@ -29,8 +29,8 @@ Integration tests run against a **live Postgres** instance: locally via Docker
 Compose, in CI via a service container. They are gated behind the `integration`
 build tag, so the default `make backend-test` does not run them.
 
-Four packages carry integration-tagged files: the command package (`cmd/`),
-the repository layer (`internal/repositories/postgres/...`), the scheduler
+Five packages carry integration-tagged files: the command package (`cmd/`),
+the cross-organization isolation tests (`internal/isolation/...`), the repository layer (`internal/repositories/postgres/...`), the scheduler
 (`internal/scheduler/...`), and the project-migration service
 (`internal/services/projectmigration/...`).
 Note that `make backend-test-integration` above runs only the repository layer;

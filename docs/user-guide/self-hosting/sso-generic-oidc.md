@@ -52,6 +52,7 @@ Under **Admin Portal** → **Settings** → **Authentication**, **Add provider**
 | Field | Value |
 | --- | --- |
 | **Provider type** | **OpenID Connect** |
+| **Slug**, **Display name** | For example `hydra` and `Ory Hydra`. |
 | **Issuer URL** | Hydra's public issuer, for example `https://<hydra-public-host>` |
 | **Client ID**, **Client secret** | From step 1 |
 | **Roles claim** | `groups` |

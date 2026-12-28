@@ -23,7 +23,7 @@ activity only while it plays.
 | --- | --- |
 | **Play / Pause** | Starts or stops live updates. The **Space** key does the same. |
 | Refresh interval | How often new activity is fetched: **10s** (default), **20s** or **30s**. |
-| **Full screen** | TV mode, for a wall screen. Hides the stat tiles. |
+| **Full screen** | TV mode, for a wall screen. Hides the stat tiles and **Most touched**. |
 
 The status beside the controls reads **Live · every Ns**, **Paused**,
 **Paused while the tab is hidden** (polling stops in a background tab), or
@@ -54,7 +54,8 @@ press **Enter**, to open the resource.
 The ring holds at most **150** resources, chosen from the most linked and the
 most recently active. When some are left out, the page says so ("Showing the
 150 most connected and active of N"). A resource with no relations and no
-activity in the last 24 hours is not shown until it is used.
+activity in the last 24 hours is not shown until it is used. New feed posts join
+the ring in an arc of their own while the page is open.
 
 ## Live activity, stats and most touched
 
@@ -76,7 +77,7 @@ Each tile also shows what was added since you opened the page, with a
 sparkline.
 
 **Most touched** lists the 8 resources with the most events since you opened
-the page.
+the page, plus the last 15 minutes before that.
 
 ## Who is shown as the actor
 
@@ -86,6 +87,7 @@ the page.
   CLI), otherwise by the API key name or the channel ("MCP client",
   "API client"). One tool used by several people is one actor.
 - A relation created by an AI tool is shown as **AI agent**.
+- A feed post is shown under the name the AI tool gave itself.
 
 ## API
 

@@ -5,7 +5,7 @@ Since v0.16.0 people can sign in to VibeXP with an email address and a password,
 Password sign-in is **off** by default. Upgrading changes nothing until an instance admin switches it on.
 
 :::note[Nobody signs up with a password on their own]
-A password is always set through a link: a team invitation, a setup link from an administrator, or a reset link. The sign-in page never offers to create an account with a password. Who may get a **new** account through a sign-in provider is decided by the [registration mode](#registration-mode).
+A password is always set through a link: an invitation, a setup link from an administrator, or a reset link. The sign-in page never offers to create an account with a password. Who may get a **new** account through a sign-in provider is decided by the [registration mode](#registration-mode).
 :::
 
 This page is for whoever runs the instance and its admins. What people see on their side is in [Signing In and Your Account](../account-and-sign-in.md).
@@ -45,10 +45,14 @@ The mode decides who can get a **new** account. Accounts that already exist are 
 
 | Mode | Who gets a new account |
 | --- | --- |
-| **Open** (default) | Anyone a sign-in provider accepts, the first time they sign in, within the [access allowlist](authentication.md#restricting-who-can-sign-in-optional). Anyone invited to a team or created by an admin. |
-| **Invitation only** | Only someone with a pending team invitation sent to their address, or an account an admin creates. A provider sign-in that would create an account is refused with "This sign-in cannot create an account". |
+| **Open** (default) | Anyone a sign-in provider accepts, the first time they sign in, within the [access allowlist](authentication.md#restricting-who-can-sign-in-optional). Anyone invited to an organization or created by an admin. |
+| **Invitation only** | Only someone with a pending [organization invitation](../organization-members-and-roles.md#invite-people) sent to their address, or an account an admin creates. A provider sign-in that would create an account is refused with "This sign-in cannot create an account". |
 
-Under **Invitation only**, a provider sign-in that would create an account is accepted only when the provider reports the email address as **verified** and the address either has a pending team invitation or is a [root admin](instance-admin.md#root-admins-and-granted-admins).
+Under **Invitation only**, a provider sign-in that would create an account is accepted only when the provider reports the email address as **verified** and the address either has a pending organization invitation or is a [root admin](instance-admin.md#root-admins-and-granted-admins).
+
+:::note[More than one organization]
+Once an instance has **two or more organizations**, every new account requires a pending organization invitation (to a verified email address) regardless of whether **Registration** is set to **Open** or **Invitation only**. Root admins remain exempt. See [Sign-up behaviour with more than one organization](organizations.md#sign-up-behaviour-with-more-than-one-organization).
+:::
 
 :::caution[A root admin needs a verified email]
 In **every** registration mode, a provider sign-in that would create a root admin's account is accepted only when the provider reports the address as verified. A generic OpenID Connect provider that omits the `email_verified` claim, or an account whose primary email is unverified at the provider, gets "This sign-in cannot create an account" for a root admin who has no account yet. Use a provider that reports verified addresses (Google does; GitHub does for a verified primary email), or the setup page's **Use email and password**. An existing root admin account whose address is not verified holds no root admin power until it is: see [Root admins need a verified email](instance-admin.md#root-admins-need-a-verified-email).
@@ -79,11 +83,15 @@ So on a password-only instance, losing the last admin password puts the instance
 
 ## Create users and hand over setup links
 
-In the admin portal, **Users** → **New user** creates an account and its personal workspace before the person ever signs in.
+**New user** on **Organization → Members** creates an account before the person ever signs in. Only instance admins see the button. The account joins the organization and gets its private workspace there.
 
 - **Email** is the only required field. **Name** is optional.
 - **Expected identity provider** is a label for your records only; it does not pre-link a provider account.
 - **Add to teams** places the account in up to 50 shared teams, as **Member** or **Admin**, from the start.
+
+:::note[With several organizations, invite people instead]
+Once the instance has two or more organizations, an account made with **New user** joins none of them, and adding it to teams is refused. An [invitation](../organization-members-and-roles.md#invite-people) creates the account and puts it in the right organization in one step.
+:::
 
 After **Create user**, the dialog says how the person gets in:
 
@@ -95,11 +103,11 @@ After **Create user**, the dialog says how the person gets in:
 
 A setup link works **once** and for **7 days**. A root admin's link is never shown on screen (it would hand over a root admin account): set up email, or use the setup page or the recovery command for that address.
 
-On the user's page, **Sign-in methods** shows **Pending setup** until the account has a way in. The **Users** list marks such accounts **Pending setup** too, and its **Account setup** filter (**Any setup**, **Pending setup**, **Set up**) lists only those or only the others. For a pending account, **Get setup link** emails a new link or shows it here; any earlier setup link stops working, emailed or shown.
+To find the account again, look up its email address in **Admin Portal → Accounts**. **Sign-in methods** there shows **Pending setup** until the account has a way in. For a pending account, **Get setup link** emails a new link or shows it here; any earlier setup link stops working, emailed or shown.
 
 ## Reset or remove a password
 
-On the page of an account that has a password:
+Look the account up in **Admin Portal → Accounts**, or open the **Account** tab of the member's page in an organization you belong to. If the account has a password:
 
 - **Reset password** emails a reset link (it works for 1 hour) or shows it here once (it works for 24 hours). By default the current password and the person's sessions keep working until they use the link.
 - **Sign out and disable the current password now** is for a password that may be known to someone else. It asks again, then disables the current password at once and signs the person out everywhere. Their page then shows **Password (disabled)**, and on their side **Disabled by an administrator**: only a new link from an admin lets them set a password again.
@@ -118,7 +126,7 @@ These actions are hidden on your own account. A suspended account cannot be sent
 
 ## Invitations
 
-A team invitation link works for someone who has no account yet. Signed out, it shows the team, who invited them and the invited address, and offers "Create your account for &lt;address&gt; to join": an optional name and a password. **Create account and join** creates the account and adds them to the team. The address is the invited one and cannot be changed.
+Organization owners and admins [invite people](../organization-members-and-roles.md#invite-people) by email, optionally straight into teams. The link works for someone who has no account yet. Signed out, it shows the organization, the teams, who invited them, their role and the invited address, and offers "Create your account for &lt;address&gt; to join": an optional name and a password. **Create account and join** creates the account and adds them to the organization and those teams. The address is the invited one and cannot be changed.
 
 - With password sign-in off, the page offers the enabled providers only.
 - Someone whose address already has an account gets **Sign in to accept**.
@@ -143,7 +151,9 @@ No email is sent (and the page still says the same) when:
 - the [access allowlist](authentication.md#restricting-who-can-sign-in-optional) does not admit the address;
 - the account has a sign-in provider connected and its address is **not verified**. This covers accounts from before v0.16.0 until their next provider sign-in with a verified address: someone who can no longer use their provider needs an admin to show them a reset link ([Reset or remove a password](#reset-or-remove-a-password)).
 
-An address is verified when the person signs in through a provider that reports it verified, completes an emailed setup or reset link, or when the operator sets it up on the setup page or with the recovery command. A provider sign-in verifies the address only when the provider reports that same address as verified.
+An address is verified when the person signs in through a provider that reports it verified, completes an emailed setup or reset link, or when the operator sets the password on the setup page or with the recovery command. A provider sign-in verifies the address only when the provider reports that same address as verified. Since v0.22.0, the emailed setup or reset link that **first** verifies an address also deletes the account's API keys and disconnects its MCP and other connected tools, whatever the person ticked, as a first verified provider sign-in does. Links an admin copies and hands over verify nothing and change nothing there.
+
+While an address is not verified, the app does not list the account's pending invitations. The link in the invitation email still works. Dev-login accounts never get reset emails.
 
 ### Without an email provider
 

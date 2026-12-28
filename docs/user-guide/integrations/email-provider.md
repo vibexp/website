@@ -1,15 +1,25 @@
 # Email Provider
 
-Each team can bring its own email provider. Invitations, notifications, and
-the team's daily digest then go out through the team's account, from the
-team's own address, instead of the instance-wide provider.
+Each team can bring its own email provider. Emails about a single notification
+then go out through the team's account, from the team's own address, instead of
+the instance-wide provider.
 
-A team without its own provider **inherits the
-[instance provider](../self-hosting/instance-email.md)**; nothing breaks and no
-setup is required on the team's side. Support mail always uses the instance
-provider regardless.
+The **daily digest** never uses the team's provider. Since v0.25.0 each person
+gets one digest per organization, with the notifications grouped by team, sent
+through the [organization's provider](../organization-settings.md#email-provider),
+or the instance's when the organization has none.
 
-If the team has no provider **and** the instance has none configured either,
+A team without its own provider **inherits its
+[organization's provider](../organization-settings.md#email-provider)**, or the
+[instance provider](../self-hosting/instance-email.md) when the organization has
+none; nothing breaks and no setup is required on the team's side. While the
+organization does not allow teams their own provider, the team's is not used
+and can only be removed. Support mail uses the instance provider, and
+[organization invitations](../organization-members-and-roles.md#invite-people)
+the organization's or the instance's, never the team's, also when the invitation
+assigns the team.
+
+If the team has no provider **and** neither the organization nor the instance has one,
 the team's mail is discarded: it is not queued, and no error is shown. An
 instance admin fixes that under Admin → Settings → Email.
 
@@ -51,8 +61,8 @@ the team to the instance provider.
 
 :::caution[A broken provider does not fall back]
 Automatic fallback to the instance provider happens only when a team has **no**
-provider of its own. Once a team configures one, all of its mail goes through
-it: if the credential breaks or the from address starts hard-bouncing, the
+provider of its own. Once a team configures one, all of its notification emails
+go through it: if the credential breaks or the from address starts hard-bouncing, the
 team's mail fails rather than reverting to the instance. Watch the health
 status, and verify the from domain (SPF/DKIM) with your provider so messages
 are accepted.

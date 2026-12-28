@@ -36,7 +36,7 @@ The built-in help and some messages name the binary `vibexp`, as in ``run `vibex
 How they behave:
 
 - They load the same `config.yaml` as the server and connect straight to the database, so inside the container they need no extra configuration.
-- They do not need a running server, and they need no restart: a running server picks the change up within about 2 seconds.
+- They do not need a running server, and they need no restart: a running server picks the change up within seconds.
 - Every change is recorded in the change history under **Settings** → **Authentication**, where it is attributed to **Server CLI** instead of a user. Since v0.17.0, every change is also recorded in the admin [Audit log](audit-log.md), with the actor `recovery-cli`, the channel CLI, and the operating-system user and host name that ran it.
 - They never run database migrations. After an upgrade, start the server once before using them; on a database that is not migrated yet they stop with a message saying so.
 

@@ -37,6 +37,7 @@ Under **Admin Portal** → **Settings** → **Authentication**, **Add provider**
 | Field | Value |
 | --- | --- |
 | **Provider type** | **OpenID Connect** |
+| **Slug**, **Display name** | For example `okta` and `Okta`. |
 | **Issuer URL** | `https://<your-okta-domain>/oauth2/default` (or your custom authorization server's issuer) |
 | **Client ID**, **Client secret** | From the Okta application |
 | **Roles claim** | `groups` |

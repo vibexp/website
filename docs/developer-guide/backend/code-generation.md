@@ -15,8 +15,9 @@ the Go output `gofmt -s` clean (CI enforces this). Generated files include
 The OpenAPI spec drives [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen),
 which generates the chi strict-server bindings and shared types from the bundled
 spec (`dist/openapi.bundled.yaml`). The generators are configured by
-`backend/oapi-codegen.yaml`, `backend/oapi-codegen-types.yaml` (shared types),
-and one `backend/oapi-codegen-<domain>.yaml` per strict-server domain, each
+`backend/oapi-codegen.yaml` (notifications), `backend/oapi-codegen-types.yaml`
+(shared types),
+and one `backend/oapi-codegen-<domain>.yaml` per other strict-server domain, each
 generating into `internal/server/gen/<domain>/` (for example
 `oapi-codegen-knowledge-pulse.yaml` writes `gen/knowledgepulse`).
 

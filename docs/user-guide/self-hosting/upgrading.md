@@ -16,14 +16,14 @@ The bundled `docker-compose.yml` tracks `latest`. Pin to `X.Y.Z` instead if you
 want upgrades to be a deliberate step:
 
 ```yaml
-image: ghcr.io/vibexp/vibexp:0.19.0
+image: ghcr.io/vibexp/vibexp:0.25.0
 ```
 
 **Patch releases are supported on the newest minor line only.** Now that
-`0.19.0` has shipped, fixes go to `0.19.x`, not `0.18.x`. To stay on a supported
+`0.25.0` has shipped, fixes go to `0.25.x`, not `0.24.x`. To stay on a supported
 version, follow the newest minor.
 
-A patch release (`0.19.0` to `0.19.1`) contains bug fixes and security fixes
+A patch release (`0.25.0` to `0.25.1`) contains bug fixes and security fixes
 only. It never adds a database migration and never changes the API, so it is
 always a straight image bump with no action on your side. Anything that needs a
 schema or API change ships as a minor release and appears below if it requires
@@ -36,17 +36,262 @@ in between.
 
 ## Breaking changes
 
+### Running several organizations on one instance (v0.25.0)
+
+One instance can now host several isolated organizations: see [Running Several Organizations](organizations.md) and [Belonging to several organizations](../organization-members-and-roles.md#belonging-to-several-organizations). With a single organization little changes for everyday users, and nothing needs configuring. The changes to the admin API, to deleting accounts and to digests below apply to every instance.
+
+**Back up the database first.** Migration `032` runs when the new version starts, and v0.24.0 does not start on the migrated database. Going back means restoring the backup. Do not run the old and the new version side by side.
+
+**If the upgrade stops with "migration 032 could not lock its tables within 5 minutes"**, something else kept using the database. Nothing was changed, but the database is marked as half migrated. Stop the other process, clear the mark, and start again:
+
+```sql
+UPDATE schema_migrations SET version = 31, dirty = false WHERE version = 32;
+```
+
+**Import your GitHub repositories once after upgrading.** Blueprints imported from GitHub now remember which repository they came from, even if it is renamed or another repository takes its name. Blueprints imported before this version get this with their next import.
+
+:::caution[Check projects whose repository name was reused]
+If another repository took the name before that import, VibeXP cannot tell the two apart. Check the blueprints of such a project before you import. See [Blueprints from another repository](../blueprints.md#blueprints-from-another-repository).
+:::
+
+**The instance admin no longer browses users, teams and projects.** The instance-wide lists, details, metrics and CSV exports are gone. An account is found by its exact email address, in **Admin Portal → Accounts**. Organization owners and admins keep the pages for their members, teams and projects in the [Organization area](../organization-members-and-roles.md#look-at-members-teams-and-projects). If you used the CSV exports in a script, there is no replacement for them; read the organization's lists instead.
+
+**27 operations under `/api/v1/admin` are removed.** 23 of them were deprecated in v0.24.0. The three CSV exports and the read of a user's notification preferences were not. In the table, `{org}` is `/api/v1/organizations/{organization_id}`, and its operations need a role in that organization.
+
+| Removed (`GET`, under `/api/v1/admin`) | Use instead |
+| --- | --- |
+| `/users` | `POST /api/v1/admin/users/lookup` for one account, or `GET {org}/members` |
+| `/users/export` | None |
+| `/users/{id}/insights` | `GET {org}/members/{user_id}/insights` |
+| `/users/{id}/resource-access-metrics` | `GET {org}/members/{user_id}/resource-access-metrics` |
+| `/users/{id}/resource-creation-metrics` | `GET {org}/members/{user_id}/resource-creation-metrics` |
+| `/users/{id}/timeline` | None |
+| `/users/{id}/top-accessed-resources` | None |
+| `/users/{id}/notification-preferences` | None |
+| `/teams` | `GET {org}/teams` |
+| `/teams/export` | None |
+| `/teams/{id}` | `GET {org}/teams` |
+| `/teams/{id}/config/ai-summary` | `GET {org}/teams/{team_id}/config/ai-summary` |
+| `/teams/{id}/config/artifact-types` | `GET {org}/teams/{team_id}/config/artifact-types` |
+| `/teams/{id}/config/email-provider` | `GET {org}/teams/{team_id}/config/email-provider` |
+| `/teams/{id}/config/embedding-providers` | `GET {org}/teams/{team_id}/config/embedding-providers` |
+| `/teams/{id}/config/freshness` | `GET {org}/teams/{team_id}/config/freshness` |
+| `/teams/{id}/config/github` | `GET {org}/teams/{team_id}/config/github` |
+| `/teams/{id}/config/model-providers` | `GET {org}/teams/{team_id}/config/model-providers` |
+| `/teams/{id}/config/search` | `GET {org}/teams/{team_id}/config/search` |
+| `/teams/{id}/config/settings-audit` | `GET {org}/teams/{team_id}/config/settings-audit` |
+| `/projects` | `GET {org}/projects` |
+| `/projects/export` | None |
+| `/projects/{id}` | `GET {org}/projects/{project_id}` |
+| `/projects/{id}/config` | `GET {org}/projects/{project_id}/config` |
+| `/projects/{id}/resource-access-metrics` | `GET {org}/projects/{project_id}/resource-access-metrics` |
+| `/projects/{id}/resource-creation-metrics` | `GET {org}/projects/{project_id}/resource-creation-metrics` |
+| `/projects/{id}/top-accessed-resources` | None |
+
+`GET`, `PATCH` and `DELETE` on `/api/v1/admin/users/{id}`, `POST /api/v1/admin/users`, and the suspend, reactivate, sign-in link and password operations stay.
+
+**Deleting an account hands over its teams and keeps its private workspaces for 30 days:**
+
+- Shared teams the person owns no longer stop the delete. Each passes to the longest-standing active owner of its organization, or to the longest-standing active admin if there is no other owner.
+- The delete is still refused with `409` if the person is the only owner of an organization, or owns a team in an organization with nobody to take it. The answer names no team.
+- Each private workspace is kept for 30 days. Until then, owners and admins of its organization can [transfer it to a shared team](../organization-members-and-roles.md#the-30-day-hold). Afterwards it is deleted for good. A deleted account cannot be restored.
+
+**Digests are per organization.** A person gets one digest email per organization, sent through that organization's email provider, or the instance's if it has none. A team's own email provider is no longer used for the digest, only for the emails sent right away. Nothing is sent for an organization the person left or that is suspended.
+
+**Sign-up needs an invitation once a second organization exists**, whatever the [registration mode](password-sign-in.md#registration-mode). Root admins are exempt. See [Sign-up behaviour with more than one organization](organizations.md#sign-up-behaviour-with-more-than-one-organization).
+
+**Smaller API changes:**
+
+- `default_team_id` of a user is **deprecated** and will be removed in a later version. Read `organizations[].default_team_id` from `GET /api/v1/auth/me`. That answer also has `last_organization_id`.
+- An account in the admin API (`AdminUserDetail`) no longer has `memberships`. It has `organizations`, with the `id` and `name` of each organization the account is an active member of.
+- The `token` of an organization invitation is optional. It is left out for owner invitations.
+- `date_from` and `date_to` of an agent's executions accept a date (`2026-01-31`) or an RFC 3339 time with a time zone (`2026-01-31T10:00:00Z`). Anything else answers `400`.
+- `POST /api/v1/admin/auth/allowlist/preview` returns counts in `by_organization` and an empty `sample` once there are several organizations.
+- Saved filters of the admin area exist only for the audit log (`AdminSavedFilterListName` is only `audit`).
+- Requests that change instance settings, or a team's search and AI summary settings, are now also checked for unknown and missing fields when the path ends with a slash.
+
+### Keys, connections and the audit log belong to an organization (v0.24.0)
+
+**API keys and connected tools reach one organization.** Existing keys and connections move to the default organization and keep working. If your instance has only that one, nothing changes for your users. Tokens of an external issuer (`auth.api_oauth.issuer`) count as the default organization, and the user must be a member of it. See [API keys](../integrations/api-keys.md#one-key-one-organization) and [MCP](../mcp-server.md#one-connection-one-organization).
+
+**Scripts that use an API key** can no longer approve app connections or open, accept and decline invitations. Both need a browser session and answer 403. With a key, `GET /api/v1/invitations/pending` lists only invitations to the key's organization.
+
+**The audit log is split.** Events of teams and organizations are now in [Organization → Audit log](../organization-members-and-roles.md#the-organizations-audit-log), for the organization's owners and admins. The instance's log keeps sign-ins, accounts and instance settings, and `GET /api/v1/admin/audit-events` no longer takes `organization_id`. Events of private workspaces cannot be read any more. If you export the log with a script, add the organization's export.
+
+**Back up the database first.** v0.23.x does not start on a database that v0.24.0 has migrated. Going back means restoring a backup.
+
+**Do not run old and new versions side by side** for longer than the upgrade takes: an old instance cannot issue or refresh tokens after the migration.
+
+**Removed endpoints:**
+
+| Removed | Use instead | Now answers |
+| --- | --- | --- |
+| `POST /api/v1/teams/{id}/invitations` | `POST /api/v1/organizations/{organization_id}/invitations` with `team_assignments`, or `POST /api/v1/teams/{id}/members` for people already in the organization | 404 |
+| `GET /api/v1/teams/{id}/invitations` | `GET /api/v1/organizations/{organization_id}/invitations` | 404 |
+| `DELETE /api/v1/teams/{id}/invitations/{invitation_id}` | Revoke the organization's invitation | 404 |
+| Create, update, delete and validate on `/api/v1/{team_id}/embedding-providers` and `/api/v1/{team_id}/settings/embedding-providers` | The organization's embedding provider | 405 |
+| `POST /api/v1/{team_id}/settings/embedding-providers/copy` | None: one provider per organization | 405 |
+| `POST /api/v1/{team_id}/settings/model-providers/copy` | The organization's model providers | 405 |
+
+Invitation links that were already emailed keep working. A link that cannot be used any more answers 404, whatever the reason; before, it could be 409 or 410. The permission `member.invite` is gone from a team's `permissions`: check `member.add` for a team and `org.member.invite` for invitations.
+
+**Deprecated, still working:** the instance-wide lists and details of users, teams and projects under `/api/v1/admin`, except `GET /api/v1/admin/users/{id}` and the CSV exports. Use the endpoints under `/api/v1/organizations/{organization_id}`.
+
+**Users, teams and projects moved in the web app** from the instance admin portal to the Organization area. Old addresses redirect. These parts are no longer in the web app:
+
+- the CSV export buttons on the three lists (the endpoints stay) and their saved filters
+- the list of accounts that are in no organization
+- a user's activity timeline, most accessed resources and breakdown by project
+- a project's most accessed resources, description, git URL and homepage
+- the count, date, owner, status and provider filters, and the column chooser
+- resource counts and configuration flags in the list of teams
+- private workspaces, which the organization's pages never show
+
+**Deleting a user keeps their work in shared teams.** Before v0.24.0 the delete also removed everything the user had created, and every project they had created with all records in it. Now the content stays, written by "Deleted user". The account, its sign-ins, API keys and memberships, and the private workspace are removed. Good to know:
+
+- An owner of a shared team cannot be deleted until the team has a new owner, also when they are its only member.
+- `GET /api/v1/admin/users/{id}` answers with status `deleted` afterwards, not 404. Deleting such an account again answers 409.
+- Share links to the user's prompts end, and credentials stored in their agents are cleared. From v0.24.0 this also happens when an account is retired automatically. Accounts retired before the upgrade are not touched.
+- Notifications that others already received keep showing the name until they expire. An email address on the sign-in allowlist stays there; remove it if the person must not sign up again.
+- The user totals of the instance admin dashboard no longer count deleted accounts.
+
+**Records in another team's project move to their own team.** Older versions could store a record in a project or feed of another team (see [v0.23.2](#security-fix-for-records-of-another-team-v0232)). The upgrade moves such a record to the oldest project or feed of its own team. Nothing is deleted, and content, version, lock and edit date stay. If a blueprint's path is taken there, the moved one gets a suffix, such as `CLAUDE-2.md`. The table `misplaced_record_moves` lists every move. To see beforehand how many records will move, run the query in the [advisory](https://github.com/vibexp/vibexp/security/advisories/GHSA-w277-vrgj-4hjf).
+
+**If the upgrade stops with "could not lock its tables within 5 minutes"**, something else kept writing to the database. Nothing was changed. Stop the other writer, reset the migration version as the server log says, and start again.
+
+**Smaller API changes:**
+
+- Activities and notifications read with an API key or an MCP token cover that organization only.
+- `GET /api/v1/{team_id}/prompts/labels` returns the labels of all prompts in the team, not only your own.
+- `POST /api/v1/{team_id}/projects` answers 400 if the body names another `team_id` than the path.
+- Changing a team you have no access to answers 404 instead of 403.
+- Artifact types can only be copied between teams of the same organization.
+
+### Security fix for records of another team (v0.23.2)
+
+**Update to v0.23.2 now** if your teams have members who should not be able to delete each other's work. In v0.3.0 to v0.23.1, a team member could move a colleague's artifact or blueprint into a project of another team, and delete it together with that project. The [security advisory](https://github.com/vibexp/vibexp/security/advisories/GHSA-w277-vrgj-4hjf) has the details and a query to find affected records.
+
+Updating is a straight image bump. Two things to know:
+
+- **Look for past cases soon.** The audit log keeps events for 2 weeks by default. Raise the retention first, then follow the steps in the advisory.
+- **A delete can now be refused** when a project, team or user still holds a record of another team. The server log names the record. A member of that record's team can move it to one of their own projects.
+
+### Security fix for app connections (v0.23.1)
+
+**Update to v0.23.1 now** if AI tools or the CLI sign in to your VibeXP through the browser. In v0.3.0 to v0.23.0, someone could get a signed-in user to open a link and then connect their own app as that user. The [security advisory](https://github.com/vibexp/vibexp/security/advisories/GHSA-qcxw-gg3w-246f) has the details.
+
+Updating is a straight image bump, but it does not end access that someone already has. If you think a user opened such a link:
+
+1. The user changes their password with **Also revoke API keys and connected tools** selected. This disconnects every tool and deletes their API keys.
+2. They connect the tools they use again and create new API keys.
+
+An instance admin can suspend the account to stop its access until then.
+
+### Organization settings (v0.23.0)
+
+This release moves the shared settings of teams up to the organization: model and embedding providers, email provider, GitHub App, statuses, artifact types, search ranking, AI summary and resource freshness. See [Organization settings](../organization-settings.md). **Which settings apply does not change at the upgrade**, except for who may edit embedding providers.
+
+**Teams may keep their own settings.** The default organization starts with team overrides allowed for every group, so every team keeps using what it configured. An organization owner or admin can turn that off per group in **Organization → Settings → Team Overrides**.
+
+**Embedding providers become organization-only.** A team's own embedding provider keeps working as before, but it is read-only: the team's page cannot add, edit or delete one any more. To change providers, an organization owner or admin sets the organization's provider and then [switches the teams over](../organization-settings.md#the-embedding-switch-over), which embeds each team's content again and **sends it to the provider, which may charge for it**. Search keeps working during the switch. Teams that had no provider stay on keyword search until the organization has one.
+
+**Copying providers from another team is gone** from the team pages, because teams inherit the organization's providers instead. Copying artifact types between teams stays.
+
+**Teams without any embedding provider:** editing an item now deletes its outdated embeddings. Before, they stayed, and a provider added later could have matched the old text. Keyword search still finds the item.
+
+**Importing a GitHub repository as a new project needs the `project.create` permission.** Members who may not create projects get a 403, as when they create one directly. A repository that already has a project still opens for every member.
+
+**API changes:**
+
+- The team embedding-provider writes (create, update, delete, validate, and copy from another team) answer 403 `EMBEDDING_PROVIDER_ORGANIZATION_ONLY` and are deprecated. They will be removed in a later release. Reading, coverage, reprocess and clear are unchanged.
+- Copying a model provider from another team still works, but is deprecated.
+- A team's model provider list now also contains the organization's providers, marked `inherited: true` and without URL, configuration or key. They cannot be edited through the team.
+- Statuses and artifact types carry a `source` of `system`, `organization` or `team`, and the `vibexp_io_list_statuses` MCP tool returns the organization's statuses too.
+- A team write that the organization's policy refuses answers 403 `TEAM_OVERRIDE_NOT_ALLOWED`. While overrides are allowed, which is the default, nothing is refused.
+- Saving a team email provider without its secret is now a 400 when the provider type, the SMTP host, port or username, or the Mailgun domain or base URL changes. Send the secret again with such a change.
+- The freshness settings and rule `PUT` endpoints reject a missing field or `null` for `enabled`, `reversibility_enabled`, `interval_seconds`, `resource_types` or `threshold_days` with a 400, instead of filling in zero.
+
+**The embedding concurrency limit is per provider**, not per team. Teams that share one provider share its limit.
+
+**The audit log has four new operations:** organization settings changed, and embedding switch-over started, completed and failed.
+
+**There is no downgrade.** The release changes the database. Take a backup, for example with `pg_dumpall`, before you upgrade; going back means restoring it.
+
+### Organization members, roles and invitations (v0.22.0)
+
+The organization that v0.21.0 added now has members, roles and pages: see [Organization members & roles](../organization-members-and-roles.md). There are no configuration changes. **The main change on the day of the upgrade: only organization owners and admins can create teams.**
+
+**Back up the database first.** The first start runs migration `029_consolidated`, and v0.21.0 does not start on the migrated database. Going back means restoring a backup, taken for example with `pg_dumpall`.
+
+**Make sure the organization has an owner.** Instance admins became its owners with v0.21.0. If your instance never had an [instance admin](instance-admin.md), the organization has no owner, and after this upgrade nobody can create teams or send organization invitations. Name one in `INSTANCE_ADMIN_EMAILS` (`auth.instance_admins`) and restart: while there is no owner, every start makes the current instance admins owners. An account whose email address is not verified yet becomes an owner once it signs in with a verified one.
+
+**Members can no longer create teams.** They get a `403` from `POST /api/v1/teams` and do not see the **Create team** button. Teams they already own stay theirs. To let someone create teams, an owner or admin makes them an **Admin** on **Organization → Members**.
+
+**Teams are staffed from the organization, not by email.** A team's Owner and Admins now choose **Add members** and pick people who are already in the organization; they join at once. Someone new gets an [organization invitation](../organization-members-and-roles.md#invite-people) from an organization owner or admin, which can assign teams. Team Owners who are plain organization Members can no longer bring new people onto the instance from the web app.
+
+**Pending team invitations become organization invitations.** They keep their link, expiry date, team and team role, and give the organization role Member. Links that were already sent keep working.
+
+**The team invitation endpoints are deprecated** and will be removed in a later release. They still work in v0.22.0, with the same `member.invite` permission:
+
+| Deprecated | Use instead |
+| --- | --- |
+| `GET /api/v1/teams/{id}/invitations` | `GET /api/v1/organizations/{organization_id}/invitations` |
+| `POST /api/v1/teams/{id}/invitations` | `POST /api/v1/organizations/{organization_id}/invitations`, with the team in `team_assignments` |
+| `DELETE /api/v1/teams/{id}/invitations/{invitationId}` | `DELETE /api/v1/organizations/{organization_id}/invitations/{invitation_id}` |
+
+The replacements need the organization role Owner or Admin. To add someone who is already in the organization, use `POST /api/v1/teams/{id}/members`. The deprecated `DELETE` answers `409` for an invitation that also assigns other teams.
+
+**Organization owners and admins can manage every shared team**, but not see its content: its name, settings and members, and they can delete it. Private workspaces are excluded. If someone had two private workspaces, v0.21.0 turned the second into an ordinary team, so organization admins can now manage that one and add themselves to it. See [Managing a team you are not in](../organization-members-and-roles.md#managing-a-team-you-are-not-in).
+
+**Everyone sees who is on the instance.** The member directory shows the name and email address of every member to every other member.
+
+**Two daily jobs delete data for good.** They only affect people removed from the organization, 30 days after the removal: their private workspace is deleted with its attachments, and if they belong to no other organization, their account is retired as "Deleted user". Nobody is affected by the upgrade itself. See [The 30-day hold](../organization-members-and-roles.md#the-30-day-hold).
+
+**Accounts with an unverified email address.** They no longer see pending team invitations in the app and use the link in the invitation email instead. The first emailed setup or reset link that verifies an address now also deletes the account's API keys and disconnects its connected tools, so create new keys and connect the tools again afterwards. See [Signing In and Your Account](../account-and-sign-in.md#why-an-invitation-may-not-show-up-in-the-app).
+
+**API clients:** the `role` of a team can now be `manager`, and the `status` of a user in the admin API can be `deleted`. Decide what to show from `permissions`, not from `role`.
+
+### Organizations and unique team slugs (v0.21.0)
+
+This release puts an **organization** above teams, as the base for later features. It changes nothing in how people work: there is one organization per instance, it is created for you, and no page shows it yet. Two things need your attention at the upgrade: team slugs may be renamed, and there is no way back to the old version.
+
+**Every team and user moves into a default organization.** The first start creates an organization named "Default organization" and puts every team and every account in it. Accounts and teams created later join it too. Team membership and roles stay as they are.
+
+**Instance admins become its owners.** This covers the root admins in `auth.instance_admins` and the admins granted in the admin area or by a provider's role mapping. A root admin with no account yet, or without a verified email address, becomes an owner when they sign in. Someone made an instance admin later becomes an admin of the organization. These roles grant nothing extra in this release.
+
+**Team slugs that two owners shared are renamed.** Slugs used to be unique per owner, so two people could each have a team with the slug `engineering`, and a slug sent to the [MCP server](../mcp-server.md#the-team_id-parameter) did not say which one was meant. Slugs are now unique across the instance. The oldest team keeps its slug, and each later one gets a number: `engineering-1`, `engineering-2`. `private-workspace` is reserved for personal workspaces, so a shared team with that slug is renamed as well, and `private-workspace` always means your own.
+
+:::caution[Update anything that names a renamed team by its slug]
+Prompts, scripts and AI tool instructions that pass the old slug as `team_id` stop finding the renamed team. For someone who also belongs to the team that kept the slug, they now reach **that** team. Use the new slug, or the team's UUID, which never changes.
+:::
+
+To see what was renamed, open the audit log in the admin area and filter by the **Team updated** operation: each rename is an entry by the system, dated at the upgrade, with the old and the new slug. Or ask the database:
+
+```sql
+SELECT team_name, metadata->'slug'->>'old' AS old_slug, metadata->'slug'->>'new' AS new_slug
+FROM audit_events
+WHERE metadata->>'reason' = 'slug_unique_per_organization';
+```
+
+An account that had more than one personal workspace, which the app never creates, keeps the one that is its default team. The others become ordinary teams, with their content untouched.
+
+**The audit log export has one more column.** `organization_id` is the last column of the CSV, so scripts that check for an exact header need it added.
+
+**Stop the old version before you start this one.** If an old container still accepts sign-ups while the new one migrates, an account created in that moment belongs to no organization and cannot create a team. The bundled `docker-compose.yml` replaces the container, so it needs nothing special; this matters for rolling updates with several replicas.
+
+**There is no downgrade.** As with every release that changes the database, the old image does not run on the migrated database. Take a database backup, for example with `pg_dumpall`, before you upgrade; going back means restoring it.
+
 ### Server-side sessions and single sign-on (v0.19.0)
 
-v0.19.0 adds [single sign-on](single-sign-on.md) features: instance admins from an OpenID Connect provider's role mapping, and a periodic re-check of signed-in sessions against the provider. **Its defaults need no action**: no provider has a role mapping until an admin sets one. Four things change at the upgrade itself.
+This release adds [single sign-on](single-sign-on.md) features: instance admins from an OpenID Connect provider's role mapping, and a periodic re-check of signed-in sessions against the provider. **Its defaults need no action**: no provider has a role mapping until an admin sets one. Four things change at the upgrade itself.
 
-**Sessions are stored server-side, and nobody is signed out.** The first start runs one migration, `024_consolidated`, which adds the role-mapping columns, the `instance_provider_admins` table, a `sessions` table and the embedding provider batch size and request timeout columns. The `vx_session` cookie now carries only a random session id, and the identity provider's access and refresh tokens move into that table, encrypted with `ENCRYPTION_KEY`. A cookie from before the upgrade is converted on its first request, so people stay signed in. Signing out now deletes the stored session, so a copy of the cookie stops working too.
+**Sessions are stored server-side, and nobody is signed out.** The first start runs migration `024_consolidated`, which among other things adds a `sessions` table. The `vx_session` cookie now carries only a random session id, and the identity provider's access and refresh tokens move into that table, encrypted with `ENCRYPTION_KEY`. A cookie from before the upgrade is converted on its first request, so people stay signed in. Signing out now deletes the stored session, so a copy of the cookie stops working too.
 
 **Rotating `ENCRYPTION_KEY` now ends sessions.** The stored tokens no longer decrypt after a key change, so every session that holds identity-provider tokens answers 401 and its user signs in again. Plan a key rotation as a sign-out of those users.
 
-**OpenID Connect sessions are re-checked.** VibeXP now requests `offline_access` from an OpenID Connect provider that lists it in its discovery document, and refreshes the session at least every `auth.session_recheck_interval` (default `15m`, `AUTH_SESSION_RECHECK_INTERVAL` in the published image). A provider that refuses the refresh ends the session. A session that signed in before the upgrade without a refresh token is re-checked only after its next sign-in. See [Access re-check](single-sign-on.md#access-re-check).
+**Sessions with a refresh token are re-checked.** VibeXP now requests `offline_access` from an OpenID Connect provider that lists it in its discovery document, and refreshes every session that holds a refresh token (OpenID Connect or Google) at least every `auth.session_recheck_interval` (default `15m`, `AUTH_SESSION_RECHECK_INTERVAL` in the published image). A provider that refuses the refresh ends the session. A session that signed in before the upgrade without a refresh token is re-checked only after its next sign-in. See [Access re-check](single-sign-on.md#access-re-check).
 
-**A sign-in in progress during the upgrade fails once.** Every sign-in now sends PKCE and a `nonce`, and a sign-in started on the old version cannot complete on the new one. Starting it again works. Generic OpenID Connect providers no longer receive `access_type=offline`; only Google does. A provider that rejects PKCE now fails every sign-in, so check that yours supports it (every standards-compliant issuer does).
+**A sign-in in progress during the upgrade fails once.** Every sign-in now sends PKCE and a `nonce`, and a sign-in started on the old version cannot complete on the new one. Starting it again works. Generic OpenID Connect providers no longer receive `access_type=offline`; only Google does.
 
 ### Audit log (v0.17.0)
 

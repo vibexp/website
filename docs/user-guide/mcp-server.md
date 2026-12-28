@@ -115,6 +115,16 @@ The consent step happens inside the VibeXP app itself, at `/oauth/consent`:
 - The page shows which client is asking for access; click **Approve** to let it connect, or deny to abort the flow.
 - Consent sessions are single-use and short-lived — if the page has expired, simply re-run the connect flow from your client.
 
+### One connection, one organization
+
+Since v0.24.0 a connection is bound to one organization. If you are in several, the consent page asks you to choose one; if you are in one, it is chosen for you.
+
+- The connected tool finds and lists only your teams and projects in that organization. A team of another organization is refused like an unknown one.
+- `vibexp_io_get_user` names the organization the connection is bound to.
+- To work in another organization, connect again and choose it on the consent page.
+- Connections made before v0.24.0 keep working and belong to the instance's default organization.
+- When you are removed from the organization, its connections stop working.
+
 ### Local Development: Zero-Config MCP Auth
 
 If you run VibeXP locally (self-hosted development), MCP authentication works **with no configuration at all**: the embedded authorization server is enabled automatically at your local server URL, and the MCP endpoint is pointed at it. Combined with the local dev login (sign in without configuring any identity provider), you can connect an MCP client to a fresh local instance out of the box. In production the embedded authorization server is explicit, opt-in configuration — see the self-hosting guide.
@@ -153,7 +163,7 @@ Most VibeXP data — prompts, artifacts, memories, and feeds — belongs to a **
 Team-scoped tools take a **required `team_id`** parameter on each call. It accepts either:
 
 - a team **UUID** (e.g. `f47ac10b-58cc-4372-a567-0e02b2c3d479`), or
-- a team **slug** (e.g. `acme-engineering`).
+- a team **slug** (e.g. `acme-engineering`). `private-workspace` always means your own personal workspace.
 
 ```
 You: "List my prompts in the acme-engineering team"
@@ -221,6 +231,7 @@ Tools that read or write team data require a `team_id` (UUID or slug) argument. 
 - **vibexp_io_get_user**: Get basic information about the currently authenticated user
 - **vibexp_io_list_teams**: List the teams you belong to (returns `uuid`, `name`, `slug`). Use the result to supply `team_id` to other tools
 - **vibexp_io_list_projects**: List a team's projects, with optional search and pagination
+- **vibexp_io_create_project**: Create a project in a team (team owners and admins only). Required: `team_id`, `name`, and `slug` (lowercase letters and digits in hyphen-separated groups). Optional: `description`, `git_url`, and `homepage`. The slug and the `git_url` must be unique in the team, so ask the assistant to look for an existing project first
 
 ### Search and resource reads
 

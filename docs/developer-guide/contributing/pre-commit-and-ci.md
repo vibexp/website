@@ -101,7 +101,7 @@ fanned out into parallel jobs (#638). Its jobs:
 | `migrations` | PR-only duplicate-migration gate (merge mode against the branch the PR targets); skipped when the PR carries the `migration-renumbering` label. |
 | `workflows` | Lints the GitHub Actions workflows with actionlint (`make lint-workflows`), when workflows change and on every push. |
 | `unit` | Backend build plus the **untagged** test suite (whole module, no Postgres), with coverage. Also gates the config-schema, Wire, and mock drift checks. |
-| `integration` | The `integration`-tagged tests only (`cmd`, `internal/repositories/postgres`, `internal/scheduler`, and `internal/services/projectmigration`, pinned in the Makefile) against a `pgvector` Postgres service container, with coverage. |
+| `integration` | The `integration`-tagged tests only (`cmd`, `internal/isolation`, `internal/repositories/postgres`, `internal/scheduler`, and `internal/services/projectmigration`, pinned in the Makefile) against a `pgvector` Postgres service container, with coverage. |
 | `security` | `govulncheck` + `gosec` (split out of the test job in #638). |
 | `lint` | Backend `golangci-lint`. |
 | `openapi` | OpenAPI validation plus the embedded-bundle and strict-server drift checks. |

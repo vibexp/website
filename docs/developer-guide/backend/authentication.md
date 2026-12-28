@@ -148,8 +148,9 @@ admin, or (since v0.19.0) a **provider-sourced admin**: a user whose last
 sign-in or session refresh through an OIDC provider carried one of that
 provider's `admin_values` in its `roles_claim`. A provider-sourced admin holds
 no root powers, grants nothing while the provider is disabled, and changes only
-through the role mapping, never by a manual grant or revoke. Both are exposed as `is_instance_admin` on `GET /api/v1/auth/me` and
-unlock the `/api/v1/admin` portal, which is guarded by instance-admin
+through the role mapping, never by a manual grant or revoke. A root admin holds
+root power only once the account's email is verified. All three are exposed as
+`is_instance_admin` on `GET /api/v1/auth/me` and unlock the `/api/v1/admin` portal, which is guarded by instance-admin
 middleware; `is_root_instance_admin` on the same response marks a root admin.
 Only a root admin may grant or revoke the role, and a root admin cannot be
 suspended, deleted or revoked. With no root admin and no grant, the feature is

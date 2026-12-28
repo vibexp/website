@@ -23,6 +23,7 @@ Under **Admin Portal** → **Settings** → **Authentication**, **Add provider**
 | Field | Value |
 | --- | --- |
 | **Provider type** | **OpenID Connect** |
+| **Slug**, **Display name** | For example `entra` and `Microsoft Entra ID`. |
 | **Issuer URL** | `https://login.microsoftonline.com/<tenant-id>/v2.0` |
 | **Client ID** | The **Application (client) ID** |
 | **Client secret** | The secret's value |
