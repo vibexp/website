@@ -83,7 +83,8 @@ content is embedded, pending, or failed. Two actions are available:
 Choosing another model for the organization's provider, or deleting it, puts
 every team with content back on keyword search until the switch-over has
 embedded it with the new model. Editing only chunk sizing, concurrency,
-batch size, request timeout or prefixes fills gaps instead.
+batch size, request timeout or prefixes keeps the existing embeddings. The new
+values apply to content embedded from then on.
 :::
 
 ### Without a provider
