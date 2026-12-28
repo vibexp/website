@@ -1,19 +1,21 @@
 # Search Settings
 
-VibeXP's search blends two things: **how well a resource matches your query** (relevance) and **how recently it was created or updated** (freshness). How those two are weighed is a **per-team setting**, so a fast-moving team can favour fresh context while another keeps strict relevance ordering, in the same deployment.
+VibeXP's search blends two things: **how well a resource matches your query** (relevance) and **how recently it was created or updated** (freshness). How those two are weighed is an **organization setting**, configured once for all teams in the organization.
 
 ## Where the setting lives
 
-Open your team, then **Settings → Search** (URL `/teams/<team>/settings/search`).
+Open **Organization → Settings → Search Settings** (URL `/organization/settings/search`).
 
 Who may change it:
 
 | Role | Can do |
 | --- | --- |
-| **Owner**, **Admin** | Change the ranking profile and reset it to the instance defaults |
-| **Member** | View the effective settings, read-only |
+| **Organization Owner**, **Admin** | Change the ranking profile and reset it to the instance defaults |
+| **Team members and team admins** | View the effective settings on `/teams/<team>/settings/search`, read-only |
 
-This is the `team.settings.update` permission; see [Team roles and permissions](team-roles-and-permissions.md). The server enforces it on every write; a read-only view is a convenience, not the boundary.
+This is the `org.settings.update` permission; see [Organization members & roles](organization-members-and-roles.md). The server enforces it on every write; a read-only view is a convenience, not the boundary.
+
+A team's **Settings → Search** page shows what applies to that team (read-only). Teams can no longer save their own search profile; any team profile created before v0.26.0 is marked **legacy** and stays in effect until an organization owner or admin switches Search over in [Organization settings](organization-settings.md#moving-legacy-team-settings-to-the-organization).
 
 ## The three presets
 
@@ -51,16 +53,14 @@ Weights must be non-negative and not all zero, and the half-life must be greater
 
 ## Inheriting the instance defaults
 
-:::note[Organization defaults]
-Since v0.23.0 an organization can set a default profile for all its teams, and decide whether teams may have their own. A team with no profile uses the organization's, and the instance defaults only when the organization has none either. While the organization does not allow teams their own, the page is read-only. See [Organization settings](organization-settings.md#search-ranking-and-ai-summary).
-:::
+An organization either has **its own complete profile** or **none at all**; there is no per-field blend.
 
-A team either has **its own complete profile** or **none at all**; there is no per-field blend.
+- **No organization profile**: every team inherits the deployment's defaults, and the page shows a **Using instance defaults** badge. If an operator changes those defaults, teams follow along. Operators set them in the admin area: see [Search & AI Summary Settings](self-hosting/search-and-ai-summary-settings.md).
+- **Organization profile saved**: the organization's values apply to every team, and operator changes to the defaults no longer affect them.
 
-- **No override**: the team inherits the deployment's defaults, and the page shows a **Using instance defaults** badge. If an operator changes those defaults, the team follows along. Operators set them in the admin area: see [Search & AI Summary Settings](self-hosting/search-and-ai-summary-settings.md).
-- **Its own profile**: the team's saved values apply, and operator changes to the defaults no longer affect it.
+**Reset to defaults** drops the organization's profile so its teams inherit the instance defaults again. Note that it returns you to whatever the instance default *is at that moment*, not to whatever it was when you first saved a profile.
 
-**Reset to defaults** drops the team's profile so it inherits again. Note that it returns you to whatever the instance default *is at that moment*, not to whatever it was when you first overrode it.
+If a team still has a legacy profile from before v0.26.0, it stays read-only on `/teams/<team>/settings/search` (a team admin can still reset it to stop using it) until the organization switches Search over. See [Organization settings](organization-settings.md#search-ranking-and-ai-summary).
 
 ## Pagination is capped while recency ranking is on
 

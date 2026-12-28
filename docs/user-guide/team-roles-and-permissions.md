@@ -28,7 +28,7 @@ This page is about roles inside a team. Who may invite people to the instance, c
 | --- | :---: | :---: | :---: |
 | **Team** | | | |
 | Change team name, slug, description | ✅ | ✅ | — |
-| Change team settings (search ranking, email provider, GitHub App, custom statuses) | ✅ | ✅ | — |
+| Remove legacy team settings (model/email providers, search, AI summary, freshness, GitHub App, statuses, artifact types — managed at the [organization level](organization-settings.md)) | ✅ | ✅ | — |
 | Delete the team | ✅ | — | — |
 | Transfer ownership | ✅ | — | — |
 | **Members** | | | |

@@ -77,16 +77,20 @@ Examples:
 
 ### Artifact Types
 
-Artifact types are **custom categories your team defines** under Settings →
-Customization → **Artifact Types**. Every team starts with the default
-`general` type; add types that match how your team works, for example:
+Artifact types are **custom categories defined by your organization** under
+**Organization → Settings → Artifact Types** (see
+[Organization settings](organization-settings.md#statuses-and-artifact-types)).
+Every team starts with the default `general` type; organization owners and
+admins add types that match how the organization works, for example:
 
 - **work-reports**: completed analyses, status reports, summaries
 - **static-contexts**: documentation, code snippets, reference material
 - **general**: meeting notes, brainstorming, miscellaneous content
 
-When creating an artifact (in the UI or via MCP), the type value must match
-one of your team's configured types.
+Any team-level artifact types created before v0.26.0 remain usable as legacy
+entries until promoted to the organization or removed. When creating an
+artifact (in the UI or via MCP), the type value must match one of the team's
+available types.
 
 ### Status Management
 
@@ -94,7 +98,8 @@ one of your team's configured types.
 - **draft**: Work in progress
 - **archived**: Retired or outdated content
 
-Change status anytime without deleting artifacts. Your team can also add custom artifact statuses: see [Statuses](statuses.md).
+Change status anytime without deleting artifacts. Organization owners and
+admins can also add custom artifact statuses: see [Statuses](statuses.md).
 
 ### Linking to other resources
 

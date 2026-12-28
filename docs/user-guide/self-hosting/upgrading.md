@@ -36,6 +36,27 @@ in between.
 
 ## Breaking changes
 
+### Settings belong to the organization (v0.26.0)
+
+Model providers, search ranking, AI summary, email provider, resource freshness, GitHub App, custom statuses and artifact types are now **organization settings only**. See [Organization settings](../organization-settings.md).
+
+**Nothing stops working at the upgrade.** Every team resolves the exact same settings before and after the upgrade — existing team-level values stay in use as read-only legacy settings until an organization owner or admin switches each group over. Back up the database first: migration `033` adds team and project targets to organization freshness rules.
+
+**Team-level writes are refused in the API.** Creating or editing team-level model providers, search settings, AI summary settings, email providers, freshness settings/rules, GitHub Apps, custom statuses or artifact types now returns `403` (`TEAM_OVERRIDE_NOT_ALLOWED`), even before the organization switches. Removing or resetting legacy team values (`DELETE`) stays allowed so stored keys can always be cleaned up. The old **Team Overrides** page is removed, and `PUT /api/v1/organizations/{organization_id}/settings/overrides` is **one-way** (turning a switched-off group back on returns `409` `TEAM_OVERRIDE_SWITCH_IRREVERSIBLE`).
+
+**Private workspaces lose GitHub access at the switch.** Private workspaces inherit the organization's model providers, search ranking, AI summary, email provider, freshness rules, statuses and artifact types, but they **never** use the organization's GitHub App. Once an organization switches GitHub over, any private workspace that had its own GitHub App stops having GitHub access.
+
+**What to do and by when:** complete the checklist below before upgrading to the next minor release (the removal release). The removal release will automatically switch any remaining setting groups over to the organization and drop legacy team-level settings.
+
+#### Checklist for organization owners
+
+1. Open **Organization → Settings** and check the migration notice. If no notice appears, your organization has no legacy team settings left and you are done.
+2. For each listed setting (**Model Providers**, **Search Settings**, **AI Summary**, **Email Provider**, **Resource Freshness**): open the organization page, use **Copy from a team** if you want to keep a team's configuration, and confirm **Use organization settings for all teams**.
+3. For **Resource Freshness rules**: use **Copy rules from a team** (whole-team rules default to **This team only**, or widen to **All teams**; project-scoped rules keep their project target) before switching freshness over.
+4. For **GitHub App**: use **Move from a team** (remove any existing organization App first), review which repositories every shared team will access and note that private workspaces will lose GitHub access, then switch GitHub over.
+5. For **Statuses** and **Artifact Types**: open the legacy team list on each page and **Promote to organization** any custom definitions you want to keep (resolving any display-name differences across teams).
+6. Return to **Organization → Settings** and confirm the migration notice is gone.
+
 ### Running several organizations on one instance (v0.25.0)
 
 One instance can now host several isolated organizations: see [Running Several Organizations](organizations.md) and [Belonging to several organizations](../organization-members-and-roles.md#belonging-to-several-organizations). With a single organization little changes for everyday users, and nothing needs configuring. The changes to the admin API, to deleting accounts and to digests below apply to every instance.

@@ -1,12 +1,14 @@
 # Organization settings
 
-Since v0.23.0 an organization owns the settings its teams share: the AI providers, the email provider, the GitHub App, statuses, artifact types, search ranking, the AI summary and resource freshness. An organization admin sets them once in **Organization → Settings**, and every team uses them without configuring anything of its own. The admin also decides, per setting group, whether teams may replace a setting with their own.
+An organization owns the settings its teams share: the AI providers, the email provider, the GitHub App, statuses, artifact types, search ranking, the AI summary and resource freshness. An organization owner or admin sets them once in **Organization → Settings**, and every team uses them without configuring anything of its own.
+
+Teams can no longer create or edit these settings. Any team-level values created before v0.26.0 stay in place as **legacy, read-only** settings until an organization owner or admin copies what to keep onto the organization and switches each setting over.
 
 ## Who can change them
 
 Organization **owners** and **admins** (the `org.settings.update` permission, see [Organization members & roles](organization-members-and-roles.md#what-each-role-can-do)). Everyone else sees no **Settings** tab in the Organization area, and its pages answer "Page not found".
 
-An organization role gives no say over a team's own settings, and a team role gives none over the organization's. The team pages show what a team inherits; see [What a team sees](#what-a-team-sees).
+A team role (including team Owner or Admin) gives no access to organization settings, copying from a team, promoting definitions or switching settings over. Team pages show what a team inherits and any legacy team values that remain; see [What a team sees](#what-a-team-sees).
 
 Every change is recorded in the [organization's audit log](organization-members-and-roles.md#the-organizations-audit-log) (before v0.24.0: the instance's audit log) as **Organization settings changed**, without any key or password. A switch-over to the organization's embedding provider records **Embedding switch-over started**, **completed** and **failed**; private workspaces are counted there, not named.
 
@@ -14,52 +16,63 @@ Every change is recorded in the [organization's audit log](organization-members-
 
 For each team, VibeXP takes the first of these tiers that has a value:
 
-1. **The team's own setting**, but only while the organization allows teams to override that group.
+1. **The team's legacy setting**, only if the team already had one from before v0.26.0 **and** the organization has not yet switched that setting group over.
 2. **The organization's setting.**
 3. **The instance default**, set by an instance admin in the admin area, where one exists.
 4. **The built-in default.**
 
 Not every setting has every tier:
 
-| Setting | Team | Organization | Instance default | Built-in | Teams may override |
-| --- | :---: | :---: | :---: | :---: | --- |
-| Model providers | Yes | Yes | No | No | If allowed |
-| Embedding provider | Legacy, read-only | Yes | No | No | Never |
-| Search ranking | Yes | Yes | Yes | Yes | If allowed |
-| AI summary | Yes | Yes | Yes | Yes | If allowed |
-| Email provider | Yes | Yes | Yes | No (mail is discarded) | If allowed |
-| Resource freshness | Yes | Yes | No | Yes | If allowed |
-| GitHub App | Yes | Yes | No | No | If allowed |
-| Statuses and artifact types | Added on top | Added on top | No | Built-in set | Always, by adding |
+| Setting | Legacy team value | Organization | Instance default | Built-in |
+| --- | :---: | :---: | :---: | :---: |
+| Model providers | Read-only until switched | Yes | No | No |
+| Embedding provider | Legacy, read-only | Yes | No | No |
+| Search ranking | Read-only until switched | Yes | Yes | Yes |
+| AI summary | Read-only until switched | Yes | Yes | Yes |
+| Email provider | Read-only until switched | Yes | Yes | No (mail is discarded) |
+| Resource freshness | Read-only until switched | Yes | No | Yes |
+| GitHub App | Read-only until switched | Yes | No | No |
+| Statuses and artifact types | Legacy, read-only (promotable) | Yes | No | Built-in set |
 
-A setting group is replaced as a whole, never merged field by field. A team with its own search profile uses all of it; a team with its own freshness rules uses only those, none of the organization's.
+A setting group is replaced as a whole, never merged field by field. A team with a legacy search profile uses all of it until switched; a team with legacy freshness rules uses only those until switched.
 
-Statuses and artifact types add up instead: every team sees the built-in ones, then the organization's, then its own. See [Statuses and artifact types](#statuses-and-artifact-types).
+Statuses and artifact types add up instead: every team sees the built-in ones, then the organization's, then any legacy team entries that have not been promoted or deleted yet. See [Statuses and artifact types](#statuses-and-artifact-types).
 
 :::note[Private workspaces]
-Private workspaces inherit like any other team, with one exception: they never use the organization's GitHub App. Otherwise any member could read the organization's repositories from their own workspace.
+Private workspaces inherit like any other team, with one exception: they never use the organization's GitHub App. Otherwise any member could read the organization's repositories from their own workspace. Once the organization switches GitHub over, private workspaces stop having GitHub access.
 :::
 
-## Team overrides
+## Moving legacy team settings to the organization
 
-**Organization → Settings → Team Overrides** has one switch per setting group: **Model providers**, **Search**, **AI summary**, **Email provider**, **Resource freshness** and **GitHub App**. On means teams may have settings of their own. Off means every team uses the organization's.
+The old **Team Overrides** toggle page has been removed. Instead, while any team or private workspace still has legacy settings:
 
-The embedding provider has no switch, because it is always the organization's.
+- **Organization → Settings** shows a notice listing every setting group that still has legacy team values and which shared teams (plus how many private workspaces) use them. Once every group is switched and no legacy statuses or artifact types remain, the notice disappears.
+- Each affected **Organization → Settings** page shows a banner with two actions: **Copy from a team** (or **Move from a team** for a GitHub App) and **Use organization settings for all teams**.
 
-**Turning a group off** asks you to confirm first. Then:
+### Copying from a team (or moving a GitHub App)
 
-- Teams stop using their own values for that group, from the next request on. For freshness, from the next evaluation run.
-- What applies instead is the organization's setting, or the next tier below it.
-- Nothing is deleted. A team's own values come back into use when you turn the group on again.
-- Team admins can still remove what they stored, for example a provider's API key. They cannot add or change anything in that group.
+Before switching a group over, you can copy an existing team's configuration onto the organization without re-entering secrets:
 
-**Turning a group on** saves at once.
+1. Open the setting's page under **Organization → Settings** and choose **Copy from a team** (or **Move from a team** on **GitHub App**).
+2. Pick the source team and review the preview (for example, which model providers match or conflict, or which repositories a moved GitHub App can access).
+3. Confirm. Stored credentials (model provider keys, email provider secrets, GitHub App private keys and webhook secrets) are copied or moved server-side without ever being exposed in the browser.
+
+Moving a GitHub App transfers the App and its installation to the organization; if the organization already has a GitHub App, remove it first.
+
+### Switching to organization settings (one-way)
+
+Choosing **Use organization settings for all teams** switches that setting group over permanently:
+
+- **The switch is one-way and cannot be undone.** Turning a switched group back on is refused (`409`).
+- Teams stop using their legacy values for that group from the next request on (for freshness, from the next evaluation run) and use the organization's setting (or the next tier below it).
+- Legacy team values are not deleted automatically — team admins can still remove stored credentials or legacy entries from the team's read-only page.
+- For **GitHub App**, the confirmation previews which repositories every shared team will gain access to, any projects linked through another team's App, and warns that private workspaces will lose GitHub access.
 
 :::caution[Model providers have no instance default]
-Turning **Model providers** off while the organization has no default model provider stops every AI feature that uses the default, such as the AI summary, in every team. Add the organization's provider first.
+Switching **Model providers** over while the organization has no default model provider stops every AI feature that uses the default, such as the AI summary, in every team. Copy or add an organization provider first.
 :::
 
-The default organization, the one every instance has, starts with all groups on, so nothing changed for existing teams at the upgrade. An organization created later starts with all groups off.
+Existing organizations upgraded from v0.25.0 keep legacy team values active until you switch each group. Organizations created on v0.26.0 or later start with all groups already switched to the organization.
 
 ## Model providers
 
@@ -144,9 +157,10 @@ The reranking candidate cap, how much text of each result a summary reads and th
 
 ## Statuses and artifact types
 
-**Organization → Settings → Statuses** and **Artifact Types** define custom statuses and artifact types for every team. A team sees the built-in ones, then the organization's, then its own; see [Statuses](statuses.md).
+**Organization → Settings → Statuses** and **Artifact Types** define custom statuses and artifact types for every team. A team sees the built-in ones, then the organization's, then any legacy team entries; see [Statuses](statuses.md).
 
-- **A slug belongs to one level.** Creating a slug a team already uses is refused, and the message names the teams. A team cannot create a slug the organization already has. A private workspace never blocks the organization: it keeps its own definition of the slug.
+- **Promote legacy team definitions:** While any shared team still has custom statuses or artifact types of its own, the page lists them with the affected teams and resource counts. Choose **Promote to organization** to promote a slug into an organization-level definition. If two teams use different display names for the same slug, the preview flags the difference so you choose the organization display name before confirming. Existing resources keep their slug and keep working without changes. Once no legacy entries remain, the card disappears.
+- **A slug belongs to one level.** Creating a slug a team already uses is refused, and the message names the teams. Teams can no longer create custom statuses or artifact types of their own.
 - **Teams cannot rename or delete the organization's entries.** On their pages they are labelled **From organization**.
 - **Deleting** an organization status or type moves the resources of every team that uses it to the default, as a team delete does. A locked resource in any team blocks the delete; the message gives only how many.
 
@@ -154,21 +168,22 @@ Over MCP, `vibexp_io_list_statuses` returns the organization's statuses too, and
 
 ## Resource freshness
 
-**Organization → Settings → Resource Freshness** holds the organization's evaluation settings and freshness rules. Organization rules have no project field.
+**Organization → Settings → Resource Freshness** holds the organization's evaluation settings and freshness rules.
 
-- **Settings and rules are resolved separately.** A team can have its own interval and still use the organization's rules, or the other way round.
-- **Rules replace, they do not add.** A team with at least one rule of its own, even a disabled one, uses only its own. Deleting its last rule brings the organization's back.
+- **Rule targets:** Each organization freshness rule can target **All teams**, **One team** (a specific shared team), or **One project** (a specific project in a shared team). The rules table shows each rule's target.
+- **Copy rules from a team:** While any shared team still has legacy freshness rules, choose **Copy rules from a team** to copy them onto the organization. Whole-team rules default to **This team only** (keeping them scoped to the source team so they never unexpectedly widen across other teams), with an explicit option to widen them to **All teams**. Project-scoped rules always keep their project target.
+- **Settings and rules are resolved separately.** While legacy overrides remain on for freshness, a team can have a legacy interval and still use the organization's rules, or the other way round.
+- **Rules replace, they do not add.** Before switching, a team with at least one legacy rule of its own (even a disabled one) uses only its own. After switching, every team uses the organization's rules that target it.
 - **Changes take effect at the next evaluation run.** A team that has just run waits out its interval first.
 - **A failed read never falls back to another tier.** The run is skipped instead of marking resources by the wrong rules.
 
 ## What a team sees
 
-The team's own **Settings** pages show what applies to it and where it comes from:
+A team's **Settings** pages are read-only for all organization-owned settings:
 
-- Inherited values carry a **From organization** badge.
-- While the organization does not allow overrides for a group, its fields are read-only and the page says why. The settings overview lists such pages under **Set by your organization**.
-- While overrides are allowed, a team admin can save values of their own, and **Use organization settings** goes back to inheriting.
-- A team's own model provider or email provider that is not in use, because overrides are off, is marked **Not in use**. It can still be deleted, so a stored key is never stuck.
+- Inherited values carry a **From organization** badge, and the page states that the setting is managed at the organization level (with a link to the organization settings page for organization owners and admins).
+- Legacy team values that are still active (before the organization switches that group over) carry a **Legacy team setting — read-only** warning. They keep working until switched, but cannot be edited or added to.
+- Legacy team values that are no longer in use (after the organization switches) are marked **Not in use**. Team admins can still **delete** or **reset** legacy team values so stored credentials are never stuck.
 - The embedding page shows where the team's switch-over stands, and follows it while it runs.
 
 ## API
@@ -176,8 +191,10 @@ The team's own **Settings** pages show what applies to it and where it comes fro
 All organization settings are under `/api/v1/organizations/{organization_id}/settings/` and need `org.settings.update`:
 
 ```bash
+GET              …/settings/team-usage
 GET|PUT          …/settings/overrides
 GET|POST         …/settings/model-providers
+POST             …/settings/model-providers/copy-from-team
 PATCH|DELETE     …/settings/model-providers/{provider_id}
 POST             …/settings/model-providers/validate
 GET              …/settings/model-providers/models
@@ -185,23 +202,35 @@ GET|PUT|DELETE   …/settings/embedding-provider
 POST             …/settings/embedding-provider/validate
 GET|POST         …/settings/embedding-provider/switch-over
 GET|PUT|DELETE   …/settings/search
+POST             …/settings/search/copy-from-team
 GET|PUT|DELETE   …/settings/ai-summary
+POST             …/settings/ai-summary/copy-from-team
 GET|PUT|DELETE   …/settings/email-provider
+POST             …/settings/email-provider/copy-from-team
 POST             …/settings/email-provider/test
 GET|PUT|DELETE   …/settings/freshness
+POST             …/settings/freshness/copy-from-team
 GET|POST         …/settings/freshness/rules
+POST             …/settings/freshness/rules/copy-from-team
 PUT|DELETE       …/settings/freshness/rules/{rule_id}
 GET|POST         …/settings/statuses
+GET              …/settings/statuses/promote-preview
+POST             …/settings/statuses/promote
 PATCH|DELETE     …/settings/statuses/{id}
 GET|POST         …/settings/types
+GET              …/settings/types/promote-preview
+POST             …/settings/types/promote
 DELETE           …/settings/types/{id}
 …/settings/integrations/github/{app,status,install-url,callback,disconnect}
+GET              …/settings/integrations/github/migration-preview
+POST             …/settings/integrations/github/app/move-from-team
 ```
 
-- `PUT …/overrides` replaces the whole policy, one boolean per group (`model_providers`, `search`, `ai_summary`, `email`, `github`, `freshness`). A missing or unknown field is a 400 and stores nothing.
+- `GET …/team-usage` reports which shared teams (and how many private workspaces) still have legacy values per setting group, and sets `nothing_left_to_move: true` once every group is switched and no legacy statuses or artifact types remain.
+- `PUT …/overrides` is **one-way**: setting a group to `false` switches all teams onto the organization's setting; attempting to set a switched-off group back to `true` answers `409` (`TEAM_OVERRIDE_SWITCH_IRREVERSIBLE`).
 - `GET …/switch-over` is the preview and the progress in one. `POST` takes `{"team_ids": [...]}` for named teams, or `{"team_ids": null}` for all teams and private workspaces; it is also the retry. `team_ids` is required.
-- Any member of a team can read `GET /api/v1/{team_id}/settings/overrides`, which says per group whether that team may have its own settings.
-- A team write refused by the policy answers 403 `TEAM_OVERRIDE_NOT_ALLOWED`, with `setting_group` and `organization_id` in the problem's metadata. A team embedding-provider write answers 403 `EMBEDDING_PROVIDER_ORGANIZATION_ONLY`.
+- Any member of a team can read `GET /api/v1/{team_id}/settings/overrides`, which says per group whether legacy team settings are still active for that team.
+- Team-level writes for model providers, search, AI summary, email provider, freshness settings/rules, GitHub App, custom statuses and artifact types are refused with `403` (`TEAM_OVERRIDE_NOT_ALLOWED`), even before the organization switches. Team-level `DELETE` remains allowed so legacy credentials can be cleaned up. A team embedding-provider write answers `403` `EMBEDDING_PROVIDER_ORGANIZATION_ONLY`.
 
 ## Related
 
