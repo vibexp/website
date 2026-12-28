@@ -184,7 +184,8 @@ A configuration imported from `config.yaml` during an upgrade appears here as
 
 **Remove configuration** deletes the stored provider and its credential. From
 that moment instance mail is discarded again until a provider is configured.
-Teams with their own provider are unaffected.
+Organizations with their own provider (and teams with an active legacy provider
+before switching) are unaffected.
 
 :::caution[A leftover `email:` section brings it back]
 While the deprecated `email:` section or its environment variables are still

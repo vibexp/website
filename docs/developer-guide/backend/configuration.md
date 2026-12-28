@@ -286,10 +286,12 @@ The keys below still load in v0.15.0, and only feed that import. Weights must
 be non-negative and not all zero; the half-life and candidate cap must be
 positive (still validated at startup).
 
-The values they import are **instance defaults**: each team inherits them and
-can override them on its Search Settings page (Teams → Settings → Search) or
-via `/api/v1/{team_id}/settings/search`, except the candidate cap, which is
-instance-only and never team-overridable.
+The values they import are **instance defaults**: each organization inherits
+them and can customize them on its Search Settings page (**Organization** →
+**Settings** → **Search Settings**) or via
+`/api/v1/organizations/{organization_id}/settings/search`, except the candidate
+cap, which is instance-only. Legacy team search profiles from before v0.26.0
+are read-only until switched over.
 
 | Key | Default | Purpose |
 | --- | --- | --- |
@@ -356,9 +358,10 @@ Provider behavior:
   to keyword (full-text) mode.
 
 **Model providers** (bring-your-own OpenAI-compatible LLM endpoints) are also
-managed in-app, not in `config.yaml`: the organization's under
-`/api/v1/organizations/{organization_id}/settings/model-providers`, a team's own
-under `/api/v1/{team_id}/settings/model-providers`.
+managed in-app, not in `config.yaml`: per organization under
+`/api/v1/organizations/{organization_id}/settings/model-providers` (legacy team
+providers under `/api/v1/{team_id}/settings/model-providers` are read-only and
+removable only).
 
 ## Email
 
@@ -421,25 +424,28 @@ area.
 | `email.sendgrid.api_key` | `${SENDGRID_API_KEY}` — API key with the "Mail Send" permission (required). |
 
 The [instance provider](../../user-guide/self-hosting/instance-email.md) is
-also the **fallback** for teams without their own provider: each team can
-configure its own provider in the app (Teams → Settings → Email Provider; see
-[Email Provider](../../user-guide/integrations/email-provider.md)). Instance and
-team credentials are both stored encrypted with `security.encryption_key`, and
-rotating that key invalidates them. Support mail always uses the instance
-provider. When neither a team provider nor an instance provider is configured,
-the mail is discarded.
+also the **fallback** for organizations without their own provider: each
+organization can configure its own provider in the app (**Organization** →
+**Settings** → **Email Provider**; see
+[Email Provider](../../user-guide/integrations/email-provider.md)). Instance,
+organization, and legacy team credentials are stored encrypted with
+`security.encryption_key`, and rotating that key invalidates them. Support mail
+always uses the instance provider. When neither an organization (or active
+legacy team) provider nor an instance provider is configured, the mail is
+discarded.
 
 ## GitHub App
 
 There is **no `github` block** in `config.yaml` since v0.9.0. GitHub App
-integration is configured **per team** in the app (open the team → Settings →
-GitHub Integration); credentials are stored encrypted in the
-`github_app_configs` table. A leftover top-level `github:` section in an old
-config file **fails startup**; delete it and re-register the App on each
-team. (`auth.github`, the web-login OAuth client, is unaffected.)
+integration is configured **per organization** in the app (**Organization** →
+**Settings** → **GitHub App**); credentials are stored encrypted in the
+database (legacy team Apps are read-only until moved to the organization or
+switched over). A leftover top-level `github:` section in an old config file
+**fails startup**; delete it and register the App on each organization.
+(`auth.github`, the web-login OAuth client, is unaffected.)
 
-Team-admin setup is in [GitHub App](../../user-guide/integrations/github-app.md); the
-one-time instance upgrade is [Migrating to per-team GitHub Apps](../../user-guide/self-hosting/github-app-migration.md).
+Organization-admin setup is in [GitHub App](../../user-guide/integrations/github-app.md); the
+one-time instance upgrade from old `config.yaml` is [Migrating to per-team GitHub Apps](../../user-guide/self-hosting/github-app-migration.md).
 
 ## Attachments (GCS)
 
