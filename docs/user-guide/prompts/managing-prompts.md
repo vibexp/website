@@ -39,7 +39,7 @@ Click the **All Status** dropdown to filter by:
 - **All Status**: Show all prompts regardless of status
 - **Draft**: Show only work-in-progress prompts
 - **Published**: Show only finalized prompts
-- Any [custom status](../statuses.md) your team has added for prompts
+- Any [custom status](../statuses.md) your organization has added for prompts
 
 Use this to focus on prompts that need finishing or to view only production-ready templates.
 

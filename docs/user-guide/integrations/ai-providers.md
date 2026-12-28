@@ -7,20 +7,20 @@ VibeXP uses two kinds of AI endpoint:
 - **Model providers** register OpenAI-compatible LLM endpoints, for example for
   the AI summary.
 
-Since v0.23.0 both are set once for the whole organization, in
-**Organization → Settings**, and every team inherits them. A team can add model
-providers of its own while its organization allows it. The embedding provider
-is always the organization's. See
+Both are set once for the whole organization, in **Organization → Settings**,
+and every team inherits them. Teams can no longer add or edit model providers,
+embedding providers, or AI summary settings; any team-level model providers or
+AI summary profiles created before v0.26.0 are **legacy and read-only** until
+the organization copies what to keep and switches over. See
 [Organization settings](../organization-settings.md).
 
 Providers are managed entirely in the app and store API keys encrypted. Nothing
 is configured through server environment variables.
 
-:::caution[Owner or Admin, and a publicly routable URL]
+:::caution[Organization Owner or Admin, and a publicly routable URL]
 Adding or editing an organization's provider needs the organization **Owner**
-or **Admin** role (`org.settings.update`). A team's own model provider needs
-the team **Owner** or **Admin** role (the `team.settings.update` permission;
-see [Team roles and permissions](../team-roles-and-permissions.md)).
+or **Admin** role (`org.settings.update`). Team Owners and Admins can only
+remove legacy team providers on the team's read-only page.
 The base URL must be publicly routable: VibeXP rejects loopback, private, and
 link-local addresses (including cloud metadata endpoints like `169.254.169.254`)
 with `destination_not_allowed`, and the check applies to the stored provider,
@@ -95,11 +95,10 @@ is unavailable.
 
 ## Model providers
 
-Model providers register OpenAI-compatible LLM endpoints. The organization's
-are under **Organization** → **Settings** → **Model Providers**; a team's own
-are under the team's **Settings** → **Integration** → **Model Providers**.
+Model providers register OpenAI-compatible LLM endpoints under
+**Organization** → **Settings** → **Model Providers**.
 
-1. Open the page
+1. Open **Organization** → **Settings** → **Model Providers**
 2. Add the endpoint URL, API key, and model details
 3. Save. The provider's connectivity is **validated on save**.
 
@@ -107,44 +106,40 @@ API keys are stored encrypted and can be updated or removed anytime. A stored
 key is used only for the endpoint it was entered for: changing the base URL or
 the provider type requires the key again.
 
-A team's list also shows the organization's providers, marked as inherited,
-without their URL or key. A team uses its own default provider while the
-organization allows it, otherwise the organization's default. The organization's
-first provider becomes its default.
-
-Copying a provider from another team was removed in v0.23.0, because teams
-inherit the organization's providers instead.
+A team's **Settings** → **Integration** → **Model Providers** page is read-only:
+it lists the organization's providers (marked as inherited, without their URL
+or key) and any legacy team providers from before v0.26.0 (which team admins
+can delete, but not add or edit). The organization's first provider becomes its
+default.
 
 ## AI Summary
 
 With a model provider in place, search can summarize its top results with it.
-The settings are a card on the same **Model Providers** page, below the
-providers. Until the team has at least one model provider the card only says
-that AI Summary needs one.
+An organization owner or admin configures the profile under
+**Organization** → **Settings** → **AI Summary**.
 
 | Field | What it does | Allowed |
 | --- | --- | --- |
-| **Enable AI Summary** | Summarize the top search results with this team's model. | on / off |
-| **Provider** | Which model provider writes the summary: **Team default** or a specific one. | any of the team's model providers |
+| **Enable AI Summary** | Summarize the top search results with the organization's model. | on / off |
+| **Provider** | Which model provider writes the summary: **Organization default** or a specific one. | any of the organization's model providers |
 | **Style** | How detailed the summary is. | Concise, Balanced, Detailed |
 | **Results to read** | How many top-ranked results the summary reads. | 1–10 |
 | **Response length (tokens)** | Upper bound on how much the summary may write. | 1–32768 |
 
-Changing them needs the **Owner** or **Admin** role, like the providers
-themselves.
+Changing them needs the organization **Owner** or **Admin** role (`org.settings.update`).
 
-A team either has its own complete AI summary profile or none at all:
+An organization either has its own complete AI summary profile or inherits the
+instance defaults:
 
-- **From organization** or **Using instance defaults**: the team has saved
-  nothing, so it uses its [organization's](../organization-settings.md#search-ranking-and-ai-summary)
-  profile, or the defaults its operator set when the organization has none,
-  and follows along when they change. While the organization does not allow
-  teams their own profile, the card is read-only.
-- **Customized for this team**: the team's saved values apply, and later
-  changes to the instance defaults no longer affect it.
+- **Using instance defaults**: the organization has saved nothing, so its teams
+  use the defaults the operator set and follow along when they change.
+- **Customized**: the organization's saved values apply to every team.
+  **Reset to defaults** drops the organization's profile so its teams inherit
+  the instance defaults again.
 
-**Use organization settings** (or **Reset to defaults**) drops the team's
-profile so it inherits again, from whatever applies at that moment.
+A team's **AI Summary** card is read-only. If a team still has a legacy profile
+from before v0.26.0, it stays in effect until the organization switches AI
+summary over (and a team admin can still reset it to stop using it).
 
 The limits of 10 results and 32768 tokens are fixed. Since v0.15.0 they are the
 same for every team and no instance setting narrows them. An operator still
@@ -164,13 +159,12 @@ GET        /api/v1/{team_id}/settings/embedding-providers/coverage
 POST       /api/v1/{team_id}/settings/embedding-providers/{id}/reprocess
 DELETE     /api/v1/{team_id}/settings/embedding-providers/embeddings
 
-# Model providers
-GET|POST   /api/v1/{team_id}/settings/model-providers
-GET|PUT|DELETE /api/v1/{team_id}/settings/model-providers/{id}
-POST       /api/v1/{team_id}/settings/model-providers/validate
+# Model providers (read-only on teams since v0.26.0; writes return 403, DELETE cleans up legacy entries)
+GET        /api/v1/{team_id}/settings/model-providers
+GET|DELETE /api/v1/{team_id}/settings/model-providers/{id}
 
-# AI summary settings
-GET|PUT|DELETE /api/v1/{team_id}/settings/ai-summary
+# AI summary settings (read-only on teams since v0.26.0; PUT returns 403, DELETE resets legacy profile)
+GET|DELETE /api/v1/{team_id}/settings/ai-summary
 ```
 
 The organization's providers have their own endpoints under

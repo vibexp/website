@@ -127,7 +127,7 @@ Every memory has a lifecycle **status** that controls where it appears:
 - **draft** — a work in progress. Drafts appear in default memory lists so you can keep refining them, but they are **never returned by search**, so AI tools won't pick them up as context.
 - **archived** — retired. Archived memories are hidden from default lists and from search, but remain reachable when you filter the list by the `archived` status explicitly.
 
-These three are the built-in statuses. Your team can add custom memory statuses next to them; a custom status behaves like **active** in lists and search. See [Statuses](statuses.md).
+These three are the built-in statuses. Organization owners and admins can add custom memory statuses next to them; a custom status behaves like **active** in lists and search. See [Statuses](statuses.md).
 
 ### Changing a Memory's Status
 

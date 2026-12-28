@@ -28,7 +28,7 @@ This page is about roles inside a team. Who may invite people to the instance, c
 | --- | :---: | :---: | :---: |
 | **Team** | | | |
 | Change team name, slug, description | ✅ | ✅ | — |
-| Change team settings (search ranking, email provider, GitHub App, custom statuses) | ✅ | ✅ | — |
+| Remove legacy team settings (model/email providers, search, AI summary, freshness, GitHub App, statuses, artifact types; managed at the [organization level](organization-settings.md)) | ✅ | ✅ | — |
 | Delete the team | ✅ | — | — |
 | Transfer ownership | ✅ | — | — |
 | **Members** | | | |
@@ -141,7 +141,7 @@ The complete set of permission strings:
 | `team.update` | Change team name, slug or description |
 | `team.delete` | Delete the team |
 | `team.transfer` | Transfer ownership to another member |
-| `team.settings.update` | Change team-level settings such as search ranking, and create, rename or delete [custom statuses](statuses.md) |
+| `team.settings.update` | Remove or reset legacy team-level settings (model/email providers, search, AI summary, freshness, GitHub App, [custom statuses](statuses.md), artifact types) |
 | `member.add` | Add members of the organization to the team |
 | `member.remove` | Remove members from the team |
 | `member.role.update` | Change a member's role |

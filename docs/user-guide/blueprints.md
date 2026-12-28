@@ -95,7 +95,7 @@ Version history is bounded by an operator-configurable retention limit (**20 ver
 VibeXP can import AI-config files from a connected GitHub repository as per-tool blueprints, so you can bootstrap a project's rules from files you already keep in your repo.
 
 - The repository must already exist as a VibeXP **project**.
-- Connecting the team's [GitHub App](integrations/github-app.md) is Owner or Admin only, and you must be able to administer its installation on GitHub. Importing files from an already-connected repository is open to any team member.
+- Connecting the organization's [GitHub App](integrations/github-app.md) is an organization Owner or Admin action (`org.settings.update`), and you must be able to administer its installation on GitHub. Importing files from an already-connected repository is open to any member of a shared team.
 - Only **Markdown** files are imported, and there are per-file and total size caps.
 - Each imported file is classified into a blueprint type and subtype from its path (see [Blueprint paths](#blueprint-paths)).
 

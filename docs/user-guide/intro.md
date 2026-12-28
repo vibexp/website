@@ -19,7 +19,7 @@ VibeXP provides a comprehensive suite of tools designed to enhance your AI workf
 - **MCP Server Integration** - Direct integration with Claude Code, Cursor, and VS Code
 - **AI Agents** - Connect and automate with A2A-compatible AI agents
 - **Projects** - Group your work and filter everything with the global project selector in the header
-- **Embedding & Model Providers** - Bring your own AI endpoints per team, powering semantic search and LLM access
+- **Embedding & Model Providers** - Bring your own AI endpoints per organization, powering semantic search and LLM access
 - **API Keys** - Secure access for your favorite development tools
 
 Self-hosting? Instance-wide operators get an [instance admin portal](self-hosting/instance-admin.md) for instance stats, settings, account actions, and [running several organizations](self-hosting/organizations.md).

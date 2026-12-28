@@ -2,12 +2,16 @@
 
 Every prompt, artifact, blueprint and memory carries a **status**: one value
 that says where the resource is in its life, such as `draft` or `active`. Each
-resource type comes with a few built-in statuses, and since v0.15.0 a team can
-add **custom statuses** of its own, such as `in-review` or `approved`, next to
-them.
+resource type comes with a few built-in statuses, and an organization owner or
+admin can add **custom statuses**, such as `in-review` or `approved`, that
+every team in the organization inherits.
 
-:::note[Organization statuses]
-Since v0.23.0 an organization can add custom statuses that every team inherits, between the built-in ones and the team's own. A team cannot rename or delete them; they are labelled **From organization** and have the `source` `organization` in the API. See [Organization settings](organization-settings.md#statuses-and-artifact-types).
+:::note[Organization-managed since v0.26.0]
+Teams can no longer create or rename custom statuses of their own. Any custom
+statuses a team created before v0.26.0 remain visible as **legacy, read-only**
+entries (team admins can still delete them, and organization admins can promote
+them to the organization). See
+[Organization settings](organization-settings.md#statuses-and-artifact-types).
 :::
 
 ## Built-in statuses
@@ -27,23 +31,25 @@ The **Default** column is the status a resource gets when none is supplied. The
 
 ## Managing custom statuses
 
-Open your team, then **Settings → Statuses** (URL
-`/teams/<team>/settings/statuses`). The page has one tab per resource type
+Open **Organization → Settings → Statuses** (URL
+`/organization/settings/statuses`). The page has one tab per resource type
 (**Prompts**, **Blueprints**, **Memories**, **Artifacts**), and each tab lists
 that type's statuses with four columns:
 
 - **Name**: the display name.
 - **Slug**: the value stored on resources and used in the API and over MCP.
-- **Origin**: **System** for a built-in status, **Custom** for one your team
-  added.
-- **In use**: how many of the team's resources of that type carry the status.
+- **Origin**: **System** for a built-in status, **Organization** (or **From
+  organization** on team pages) for a custom status defined by the organization,
+  or **Legacy (team)** for a legacy team status from before v0.26.0.
+- **In use**: how many resources of that type across the organization carry the
+  status.
 
-Every team member can open the page and see the list. Creating, renaming and
-deleting a custom status needs the `team.settings.update` permission, which
-team owners and admins hold: see
-[Team Roles and Permissions](team-roles-and-permissions.md). A member sees the
-same list without the **Create status** button or the rename and delete
-actions.
+Creating, renaming, promoting and deleting organization statuses needs the
+`org.settings.update` permission, which organization owners and admins hold:
+see [Organization members & roles](organization-members-and-roles.md). On a
+team's **Settings → Statuses** page (`/teams/<team>/settings/statuses`), team
+members see the effective statuses read-only (and team admins can only delete
+legacy team statuses).
 
 ### Create a status
 
@@ -59,11 +65,11 @@ The rules:
 - A custom status belongs to **one resource type**. A status you add on the
   **Prompts** tab is not available on artifacts; add it on each tab where you
   want it.
-- A slug must be unique within the team for that resource type.
+- A slug must be unique within the organization for that resource type.
 - The five built-in slugs (`active`, `draft`, `archived`, `published`,
   `expired`) are reserved on **every** resource type. You cannot, for example,
   add `published` as an artifact status.
-- A team can have at most **20 custom statuses per resource type**.
+- An organization can have at most **20 custom statuses per resource type**.
 
 ### Rename a status
 
@@ -124,19 +130,32 @@ A custom status appears there as soon as it is created.
 
 ## API
 
+Organization status endpoints require `org.settings.update`:
+
 | Method | Path | What it does |
 | --- | --- | --- |
-| `GET` | `/api/v1/{team_id}/statuses?resource_type=<type>` | List the statuses of one resource type: built-in first, then custom |
-| `POST` | `/api/v1/{team_id}/statuses` | Create a custom status (`resource_type`, `slug`, `name`) |
-| `PATCH` | `/api/v1/{team_id}/statuses/{id}` | Rename a custom status (`name` only) |
-| `DELETE` | `/api/v1/{team_id}/statuses/{id}` | Delete a custom status and reassign its resources |
+| `GET` | `/api/v1/organizations/{organization_id}/settings/statuses?resource_type=<type>` | List the organization's statuses of one resource type |
+| `POST` | `/api/v1/organizations/{organization_id}/settings/statuses` | Create an organization custom status (`resource_type`, `slug`, `name`) |
+| `PATCH` | `/api/v1/organizations/{organization_id}/settings/statuses/{id}` | Rename an organization custom status (`name` only) |
+| `DELETE` | `/api/v1/organizations/{organization_id}/settings/statuses/{id}` | Delete an organization custom status and reassign its resources |
+| `GET` | `/api/v1/organizations/{organization_id}/settings/statuses/promote-preview` | Preview promoting a legacy team status slug across teams |
+| `POST` | `/api/v1/organizations/{organization_id}/settings/statuses/promote` | Promote a legacy team status slug to the organization |
+
+Team-scoped status endpoints are read-only for writes since v0.26.0:
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/api/v1/{team_id}/statuses?resource_type=<type>` | List the effective statuses for the team: built-in, organization, and any legacy team statuses |
+| `DELETE` | `/api/v1/{team_id}/statuses/{id}` | Delete a legacy team custom status and reassign its resources |
+
+`POST` and `PATCH` on `/api/v1/{team_id}/statuses` are refused with `403`
+(`TEAM_OVERRIDE_NOT_ALLOWED`).
 
 `resource_type` is one of `prompt`, `artifact`, `blueprint` or `memory`, and is
-required on the list request. Any team member can list; the other three need
-`team.settings.update` and answer `403` without it.
+required on the list request. Any team member can list via the team endpoint.
 
 ```bash
-curl -X POST "https://<your-vibexp-host>/api/v1/{team_id}/statuses" \
+curl -X POST "https://<your-vibexp-host>/api/v1/organizations/{organization_id}/settings/statuses" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"resource_type": "artifact", "slug": "in-review", "name": "In review"}'
@@ -148,10 +167,10 @@ Each status in a response has `resource_type`, `slug`, `name`, `is_system`,
 
 What the write endpoints answer when a request is refused:
 
-- `400`: an invalid slug or name, an unknown `resource_type`, or the team
-  already has 20 custom statuses for that resource type.
-- `409`: the slug is a built-in status, or the team already has that slug for
-  that resource type.
+- `400`: an invalid slug or name, an unknown `resource_type`, or the
+  organization already has 20 custom statuses for that resource type.
+- `409`: the slug is a built-in status, or the organization (or a shared team)
+  already has that slug for that resource type.
 - `423` on delete, with code `HAS_LOCKED_RESOURCES`: a locked prompt, blueprint
   or artifact carries the status.
 

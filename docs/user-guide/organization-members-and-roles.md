@@ -210,7 +210,7 @@ Each organization membership has its **own private workspace** and its **own def
 
 ### Notifications, API keys and connected tools
 
-- **Digests** come once per organization, through that organization's email provider. An email about a single notification uses the [team's provider](integrations/email-provider.md) if it has one. You receive no notifications from an organization you left or one that is suspended.
+- **Digests** come once per organization, through that organization's email provider. An email about a single notification uses the [organization's email provider](integrations/email-provider.md) (or a legacy team provider before the organization switches Email provider over). You receive no notifications from an organization you left or one that is suspended.
 - **API keys, MCP connections and CLI contexts** each belong to **one organization**. To work across two organizations from the terminal or an AI assistant, create a key or connect once per organization (in the CLI, logging in to a second organization creates a second context automatically). See [API Keys](integrations/api-keys.md#one-key-one-organization) and [MCP Server Integration](mcp-server.md#one-connection-one-organization).
 
 ## In the API

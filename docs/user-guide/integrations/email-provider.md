@@ -1,32 +1,33 @@
 # Email Provider
 
-Each team can bring its own email provider. Emails about a single notification
-then go out through the team's account, from the team's own address, instead of
-the instance-wide provider.
+An organization can bring its own email provider so notifications, daily
+digests and organization invitations go out through the organization's account,
+from its own address, instead of the instance-wide provider.
 
-The **daily digest** never uses the team's provider. Since v0.25.0 each person
-gets one digest per organization, with the notifications grouped by team, sent
-through the [organization's provider](../organization-settings.md#email-provider),
-or the instance's when the organization has none.
+The **daily digest** always uses the
+[organization's provider](../organization-settings.md#email-provider), or the
+instance's when the organization has none.
 
-A team without its own provider **inherits its
+Every team **inherits its
 [organization's provider](../organization-settings.md#email-provider)**, or the
 [instance provider](../self-hosting/instance-email.md) when the organization has
-none; nothing breaks and no setup is required on the team's side. While the
-organization does not allow teams their own provider, the team's is not used
-and can only be removed. Support mail uses the instance provider, and
-[organization invitations](../organization-members-and-roles.md#invite-people)
-the organization's or the instance's, never the team's, also when the invitation
-assigns the team.
+none; no setup is required on the team's side. Teams can no longer add or edit
+email providers of their own. Any team email provider created before v0.26.0
+is **legacy and read-only** (team admins can still remove it so stored
+credentials are never stuck, and organization admins can copy it to the
+organization before switching over). Support mail uses the instance provider,
+and [organization invitations](../organization-members-and-roles.md#invite-people)
+use the organization's or the instance's provider.
 
-If the team has no provider **and** neither the organization nor the instance has one,
-the team's mail is discarded: it is not queued, and no error is shown. An
-instance admin fixes that under Admin → Settings → Email.
+If neither the organization nor the instance has a provider, team mail is
+discarded: it is not queued, and no error is shown. An organization admin sets
+one under **Organization → Settings → Email Provider**, or an instance admin
+sets a fallback under **Admin → Settings → Email**.
 
 ## Configure a provider
 
-Open your team, then **Settings** → **Email Provider** (Owners and Admins
-only). Pick a provider type and fill in its settings:
+Open **Organization** → **Settings** → **Email Provider** (Organization Owners
+and Admins only). Pick a provider type and fill in its settings:
 
 | Provider | Settings | Credential |
 | --- | --- | --- |
@@ -51,38 +52,41 @@ The credential is stored encrypted with the instance's encryption key and is
 **never returned by the API**: reads expose only whether one is stored. When
 updating a provider, leave the credential field empty to keep the stored
 one. Note that rotating the instance's encryption key invalidates stored
-team credentials, so each team must re-enter its credential afterward.
+organization (and legacy team) credentials, so each organization must re-enter
+its credential afterward.
 
 ## Health and fallback
 
 The page shows whether the last observed send succeeded, with the last
-delivery error retained for diagnosis. Deleting the team's provider returns
-the team to the instance provider.
+delivery error retained for diagnosis. Deleting the organization's provider
+returns its teams to the instance provider.
 
 :::caution[A broken provider does not fall back]
-Automatic fallback to the instance provider happens only when a team has **no**
-provider of its own. Once a team configures one, all of its notification emails
-go through it: if the credential breaks or the from address starts hard-bouncing, the
-team's mail fails rather than reverting to the instance. Watch the health
-status, and verify the from domain (SPF/DKIM) with your provider so messages
-are accepted.
+Automatic fallback to the instance provider happens only when an organization
+has **no** provider of its own. Once an organization configures one, all of its
+mail goes through it: if the credential breaks or the from address starts
+hard-bouncing, mail fails rather than reverting to the instance. Watch the
+health status, and verify the from domain (SPF/DKIM) with your provider so
+messages are accepted.
 :::
 
 ## API
 
-The provider is a singleton sub-resource of the team, available under both
-`/api/v1/{team_id}/email-provider` (CLI and API clients) and
-`/api/v1/{team_id}/settings/email-provider` (the SPA):
+Organization email provider endpoints live under
+`/api/v1/organizations/{organization_id}/settings/email-provider` (requires
+`org.settings.update`):
 
-- `GET` returns the effective configuration (always 200: a team without its
-  own provider reports `source: "instance"` and the instance's
-  `effective_from_address`).
-- `PUT` creates or replaces the team's provider (idempotent).
-- `DELETE` removes it, returning the team to the instance provider.
-- `POST .../test` sends a test message with a candidate configuration.
+- `GET` returns the organization's effective email provider configuration.
+- `PUT` creates or replaces the organization's provider (idempotent).
+- `DELETE` removes it, returning the organization to the instance provider.
+- `POST .../test` sends a test message to your own account address.
+- `POST .../copy-from-team` copies a team's legacy email provider (including
+  its encrypted secret) to the organization.
 
-Reads are visible to every team member; writes and the test send require
-Owner or Admin.
+Team-scoped endpoints (`/api/v1/{team_id}/email-provider` and
+`/api/v1/{team_id}/settings/email-provider`) are **read-only** since v0.26.0:
+`GET` returns the effective configuration, `DELETE` removes a legacy team
+provider, and `PUT` / `POST .../test` are refused with `403`.
 
 An SMTP provider also takes `settings.smtp.tls_mode` (since v0.19.0):
 `opportunistic` (the default), `starttls` (require STARTTLS, fail the send

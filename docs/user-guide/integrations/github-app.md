@@ -1,22 +1,16 @@
 # GitHub App
 
-Each team brings its own GitHub App. The App is registered on the team itself
-(open the team, then **Settings** → **GitHub Integration**), its credentials are
-stored encrypted, and nothing is configured through server environment
-variables.
+An organization registers one GitHub App for its shared teams under
+**Organization** → **Settings** → **GitHub App**. Its credentials are stored
+encrypted, and nothing is configured through server environment variables.
 
-:::note[This is a team setting, not a personal one]
-The GitHub App belongs to a team, so it lives under that team's settings, not
-the personal **Settings** in the main navigation. If you cannot find it, check
-you are looking at the team rather than your own account.
-:::
-
-:::note[Or use the organization's App]
-Since v0.23.0 an organization can register one GitHub App for every team that
-has none of its own, and decide whether teams may have their own. Private
-workspaces never use it. See
-[Organization settings](../organization-settings.md#github-app). The steps
-below are the same for both.
+:::note[Organization setting: legacy team Apps are read-only]
+Teams can no longer register or edit a GitHub App of their own. Any team GitHub
+App created before v0.26.0 stays in place as a **legacy, read-only** setting
+until an organization owner or admin moves it to the organization (or switches
+GitHub over). **Private workspaces never use the organization's GitHub App**,
+and stop having GitHub access once the organization switches GitHub over. See
+[Organization settings](../organization-settings.md#github-app).
 :::
 
 Upgrading an existing instance from the old instance-wide configuration? Start
@@ -95,8 +89,9 @@ connect step fails closed rather than trusting the request.
 
 ## 2. Paste the credentials into VibeXP
 
-From the App's settings page on GitHub, copy these five values into the team's
-**Settings** → **GitHub Integration**:
+From the App's settings page on GitHub, copy these five values into
+**Organization** → **Settings** → **GitHub App** (set the App's **Callback URL**
+to `<your VibeXP address>/organization/settings/github`):
 
 | Field | Where to find it on GitHub |
 | --- | --- |
@@ -167,11 +162,12 @@ fails on every delivery.
 | **Insufficient permissions** | The App lacks a required permission. | Add the missing permission (see [Permissions](#permissions)), then re-run Verify. Existing installations must accept the new permission on GitHub before it takes effect. |
 | **Connection failed** | VibeXP could not reach GitHub. | Check outbound network access and any egress proxy from the VibeXP instance. |
 
-### "This team has no GitHub App configured"
+### "No GitHub App configured"
 
-The team is trying to install or complete a connection before registering an
-App. Register the App first: the install link is built from *your* App's slug,
-so there is nothing to link to until it exists.
+An organization owner or admin must register the organization's GitHub App
+under **Organization** → **Settings** → **GitHub App** before starting an
+installation: the install link is built from *your* App's slug, so there is
+nothing to link to until it exists.
 
 ### No events are arriving
 
@@ -205,6 +201,7 @@ one.
 
 ## Who can do this
 
-Registering, editing, rotating, and deleting a team's GitHub App is an
-**owner/admin** action, as is starting an installation. Members see the
-configuration but cannot change it.
+Registering, editing, moving, rotating, and deleting an organization's GitHub
+App is an **organization Owner or Admin** action (`org.settings.update`), as is
+starting an installation. Team admins can only remove a legacy team App on the
+team's read-only page; members see the configuration but cannot change it.
