@@ -1,10 +1,14 @@
 # Instance Admin Portal
 
-The **instance admin portal** gives operators of a self-hosted VibeXP an instance-wide view of stats, users, teams and projects, and the instance's own settings. It is meant for whoever runs the deployment, not for day-to-day team collaboration.
+The **instance admin portal** gives operators of a self-hosted VibeXP instance-wide counts, the instance's audit log and the instance's own settings. It is meant for whoever runs the deployment, not for day-to-day team collaboration.
 
 ## Instance admin vs team roles
 
-An instance admin is an **instance-wide operator role**, separate from the [team roles](../team-roles-and-permissions.md) (owner, admin, member) that govern a single team. A team owner or admin controls one team; an instance admin sees every user and every team on the whole instance and manages the settings that apply to all of them.
+An instance admin is an **instance-wide operator role**, separate from the [team roles](../team-roles-and-permissions.md) (owner, admin, member) that govern a single team and separate from the [organization roles](../organization-members-and-roles.md) (owner, admin, member) that govern an organization.
+
+An instance admin runs the deployment: instance settings, the instance audit log, account-level actions and the [organization lifecycle](organizations.md). They do not browse member directories, team or project lists, or what teams wrote inside organizations.
+
+The two roles meet at the start on a single-organization instance: the instance admins become the default organization's first owners, and someone made an instance admin later becomes an organization admin while there is only one organization. See [Who is an owner to begin with](../organization-members-and-roles.md#who-is-an-owner-to-begin-with). An instance that never had an instance admin has no organization owner, and nobody can create teams or send organization invitations.
 
 The role is dormant by default: with no instance admins configured, no one has the role.
 
@@ -64,10 +68,26 @@ See [Authentication & MCP Auth](authentication.md) for how sign-in is configured
 
 Instance admins get an **`/admin` portal** in the web app, reachable from the **Admin Portal** entry in the user menu:
 
-- **Dashboard**: instance-wide counts (users, teams, prompts, artifacts, memories) and the running backend version.
-- **Users**: a list of all users with their team counts, and a detail view showing each user's team memberships and role per team. Since v0.16.0 an admin can also create users before they sign in, hand over setup links, and reset or remove passwords: see [Email and Password Sign-In](password-sign-in.md#create-users-and-hand-over-setup-links).
-- **Teams**: a list of all teams with owner and member count, and a detail view showing the owner and full member list.
-- **Projects**: a list of every project on the instance.
+- **Dashboard**: instance-wide counts, such as users, teams, projects, prompts and API keys, and the running backend version.
+- **Organizations**: create, rename, appoint owners, suspend, reactivate, schedule 30-day deletion and move shared teams between organizations, with aggregate counts only. See [Running Several Organizations](organizations.md).
+- **Accounts**: look up an account by exact email address (showing account identity and the names of its active organizations only) to edit, suspend, reactivate, issue sign-in links, remove passwords or delete the account.
+- **Audit log**: sign-ins, account changes, organization lifecycle, team moves and instance settings. Events of teams and organizations are in each [organization's audit log](../organization-members-and-roles.md#the-organizations-audit-log). The retention of both is set here, under **Settings** → **Audit log**: 2 weeks by default, up to 52.
+
+### Accounts and deleting an account
+
+Day-to-day member, team and project management lives in each organization's **Organization** area: see [Look at members, teams and projects](../organization-members-and-roles.md#look-at-members-teams-and-projects).
+
+Account-level actions stay with instance admins, in **Admin Portal → Accounts** (exact email lookup) and on the **Account** tab of a member's page inside an organization you belong to. To create an account, use **New user** on **Organization → Members**: see [Create users and hand over setup links](password-sign-in.md#create-users-and-hand-over-setup-links). Every setup or password-reset link an instance admin issues writes an audit event into every active organization that account belongs to.
+
+Removing someone who left one organization is done on **Organization → Members**: it keeps their private workspace for 30 days so it can be [restored or transferred](../organization-members-and-roles.md#the-30-day-hold) without affecting their other organizations.
+
+Deleting an account retires it across the whole instance:
+
+- Shared teams they own pass automatically to the longest-standing active owner (or admin) of each team's organization. A delete is still refused if the person is the only owner of an organization, or owns a team in an organization with nobody to take it.
+- Each of their private workspaces is **frozen for 30 days** (so the organization's owners and admins can transfer it to a shared team) and purged afterwards by the daily job. A deleted account cannot be restored.
+- What they wrote in shared teams stays, written by "Deleted user". A deleted or retired account cannot be suspended, reactivated or given a sign-in link.
+
+### Settings
 
 Since v0.15.0 the portal is also where the instance's settings are edited, under **Settings**:
 

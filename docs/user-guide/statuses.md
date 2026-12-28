@@ -6,6 +6,10 @@ resource type comes with a few built-in statuses, and since v0.15.0 a team can
 add **custom statuses** of its own, such as `in-review` or `approved`, next to
 them.
 
+:::note[Organization statuses]
+Since v0.23.0 an organization can add custom statuses that every team inherits, between the built-in ones and the team's own. A team cannot rename or delete them; they are labelled **From organization** and have the `source` `organization` in the API. See [Organization settings](organization-settings.md#statuses-and-artifact-types).
+:::
+
 ## Built-in statuses
 
 The built-in (system) statuses are the same for every team. They cannot be
