@@ -4,7 +4,7 @@ An organization registers one GitHub App for its shared teams under
 **Organization** → **Settings** → **GitHub App**. Its credentials are stored
 encrypted, and nothing is configured through server environment variables.
 
-:::note[Organization setting — legacy team Apps are read-only]
+:::note[Organization setting: legacy team Apps are read-only]
 Teams can no longer register or edit a GitHub App of their own. Any team GitHub
 App created before v0.26.0 stays in place as a **legacy, read-only** setting
 until an organization owner or admin moves it to the organization (or switches
@@ -162,11 +162,12 @@ fails on every delivery.
 | **Insufficient permissions** | The App lacks a required permission. | Add the missing permission (see [Permissions](#permissions)), then re-run Verify. Existing installations must accept the new permission on GitHub before it takes effect. |
 | **Connection failed** | VibeXP could not reach GitHub. | Check outbound network access and any egress proxy from the VibeXP instance. |
 
-### "This team has no GitHub App configured"
+### "No GitHub App configured"
 
-The team is trying to install or complete a connection before registering an
-App. Register the App first: the install link is built from *your* App's slug,
-so there is nothing to link to until it exists.
+An organization owner or admin must register the organization's GitHub App
+under **Organization** → **Settings** → **GitHub App** before starting an
+installation: the install link is built from *your* App's slug, so there is
+nothing to link to until it exists.
 
 ### No events are arriving
 
@@ -200,6 +201,7 @@ one.
 
 ## Who can do this
 
-Registering, editing, rotating, and deleting a team's GitHub App is an
-**owner/admin** action, as is starting an installation. Members see the
-configuration but cannot change it.
+Registering, editing, moving, rotating, and deleting an organization's GitHub
+App is an **organization Owner or Admin** action (`org.settings.update`), as is
+starting an installation. Team admins can only remove a legacy team App on the
+team's read-only page; members see the configuration but cannot change it.

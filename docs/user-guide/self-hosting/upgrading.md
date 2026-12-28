@@ -40,13 +40,13 @@ in between.
 
 Model providers, search ranking, AI summary, email provider, resource freshness, GitHub App, custom statuses and artifact types are now **organization settings only**. See [Organization settings](../organization-settings.md).
 
-**Nothing stops working at the upgrade.** Every team resolves the exact same settings before and after the upgrade — existing team-level values stay in use as read-only legacy settings until an organization owner or admin switches each group over. Back up the database first: migration `033` adds team and project targets to organization freshness rules.
+**Nothing stops working at the upgrade.** Every team resolves the exact same settings before and after the upgrade. Existing team-level values stay in use as read-only legacy settings until an organization owner or admin switches each group over. Back up the database first: migration `033` adds team and project targets to organization freshness rules.
 
 **Team-level writes are refused in the API.** Creating or editing team-level model providers, search settings, AI summary settings, email providers, freshness settings/rules, GitHub Apps, custom statuses or artifact types now returns `403` (`TEAM_OVERRIDE_NOT_ALLOWED`), even before the organization switches. Removing or resetting legacy team values (`DELETE`) stays allowed so stored keys can always be cleaned up. The old **Team Overrides** page is removed, and `PUT /api/v1/organizations/{organization_id}/settings/overrides` is **one-way** (turning a switched-off group back on returns `409` `TEAM_OVERRIDE_SWITCH_IRREVERSIBLE`).
 
 **Private workspaces lose GitHub access at the switch.** Private workspaces inherit the organization's model providers, search ranking, AI summary, email provider, freshness rules, statuses and artifact types, but they **never** use the organization's GitHub App. Once an organization switches GitHub over, any private workspace that had its own GitHub App stops having GitHub access.
 
-**What to do and by when:** complete the checklist below before upgrading to the next minor release (the removal release). The removal release will automatically switch any remaining setting groups over to the organization and drop legacy team-level settings.
+**What to do and by when:** you have **two minor releases** of notice to complete the checklist below before the removal release. The removal release automatically switches any remaining setting groups over to the organization and removes unused legacy team settings and keys; unpromoted legacy team statuses and artifact types stay usable in their teams so no resource loses its status or type.
 
 #### Checklist for organization owners
 

@@ -32,7 +32,7 @@ VibeXP is accessible via web browser on your deployed VibeXP app (your own VibeX
 
 **Published**: Finalized prompts that are ready for use. Published prompts are more stable for MCP integration and team sharing.
 
-Your team can also add [custom statuses](../statuses.md) for prompts, such as "In review".
+Organization owners and admins can also add [custom statuses](../statuses.md) for prompts, such as "In review".
 
 You can change status at any time. The choice helps you organize your library and distinguish between stable templates and experiments.
 

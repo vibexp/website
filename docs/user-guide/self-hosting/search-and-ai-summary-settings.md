@@ -21,9 +21,9 @@ the pages answers 404.
 
 ## Search
 
-The search ranking defaults every team without its own search settings ranks
-with, plus one value that applies to every team. What the ranking values do is
-explained in [Search Settings](../search.md).
+The search ranking defaults every organization without its own search settings
+ranks with, plus one value that applies to every team. What the ranking values
+do is explained in [Search Settings](../search.md).
 
 **Ranking defaults**
 
@@ -44,22 +44,22 @@ They must not all be zero.
 | --- | --- | --- | --- |
 | **Candidate cap** | How many matches are pulled and re-ranked per search. With recency ranking on, results beyond it are not reachable by pagination. | 1–5000 | 200 |
 
-The candidate cap applies to every team, including teams with their own search
-settings. Raising it increases memory and latency for every ranked query on the
-instance.
+The candidate cap applies to every team, including organizations with their own
+search settings. Raising it increases memory and latency for every ranked query
+on the instance.
 
 ## AI Summary
 
 An AI summary reads the top results of a search and writes a summary of them
-with one of the team's own [model providers](../integrations/ai-providers.md#model-providers).
-This page holds the defaults a team starts from and the server budgets every
-team shares.
+with one of the organization's [model providers](../integrations/ai-providers.md#model-providers).
+This page holds the defaults an organization starts from and the server budgets
+every team shares.
 
-**Team defaults**
+**Organization defaults**
 
 | Field | What it does | Allowed | Built-in default |
 | --- | --- | --- | --- |
-| **Enable AI Summary** | Summarize the top search results with the team's model provider. | on / off | on |
+| **Enable AI Summary** | Summarize the top search results with the organization's model provider. | on / off | on |
 | **Results to read** | How many top-ranked results a summary reads. | 1–10 | 5 |
 | **Style** | How detailed a summary is. | Concise, Balanced, Detailed | Balanced |
 | **Response length (tokens)** | Upper bound on how much a summary may write. | 1–32768 | 800 |
@@ -72,51 +72,52 @@ team shares.
 | **Total context budget (chars)** | The character budget of one summary's whole context. | at least the per-document budget | 32000 |
 | **Request timeout (ms)** | How long the server waits for the model, in milliseconds. | 1 or more | 60000 |
 
-The three server budgets apply to every team, including teams with their own AI
-summary settings.
+The three server budgets apply to every team, including organizations with
+their own AI summary settings.
 
-Whatever these defaults say, a team can only use AI summaries once it has at
-least one model provider of its own. There is no instance-level model provider.
+Whatever these defaults say, a team can only use AI summaries once its
+organization has at least one model provider (or the team still has an active
+legacy provider before switching). There is no instance-level model provider.
 
-## Instance defaults and team overrides
+## Instance defaults and organization settings
 
-A team either has **its own complete profile** or **none at all**. There is no
-per-field blend.
+An organization either has **its own complete profile** or **none at all**.
+There is no per-field blend.
 
-- **No profile of its own**: the team uses the instance defaults on these
+- **No organization profile**: every team uses the instance defaults on these
   pages, and follows along when you change them.
-- **Its own profile**: once a team saves its own search settings
-  (see [Search Settings](../search.md#inheriting-the-instance-defaults)) or its
-  own AI summary settings
-  (see [AI Summary](../integrations/ai-providers.md#ai-summary)), every value in
-  that profile is the team's. A later change to the instance defaults does not
-  reach it.
+- **Organization profile saved**: once an organization owner or admin saves its
+  search settings (see [Search Settings](../search.md#inheriting-the-instance-defaults))
+  or AI summary settings (see [AI Summary](../integrations/ai-providers.md#ai-summary)),
+  every value in that profile is the organization's. A later change to the
+  instance defaults does not reach it. (Teams that still hold a legacy profile
+  from before v0.26.0 keep using it until the organization switches over.)
 
-Search and AI summary are separate profiles: a team can override one and still
-inherit the other.
+Search and AI summary are separate profiles: an organization can customize one
+and still inherit the other.
 
-Four values are instance-only. They are not part of any team profile, so they
-reach every team, overriding or not:
+Four values are instance-only. They are not part of any organization profile,
+so they reach every team:
 
 - the search **Candidate cap**;
 - the AI summary **Per-document budget (chars)**;
 - the AI summary **Total context budget (chars)**;
 - the AI summary **Request timeout (ms)**.
 
-Each page shows how many teams override its settings, so you can tell how far a
-change to the defaults will reach.
+Each page shows how many teams or organizations override its settings, so you
+can tell how far a change to the defaults will reach.
 
 ## Fixed limits
 
 Two limits are built into VibeXP and are the same for the instance defaults and
-for every team:
+for every organization:
 
 - a summary reads at most **10** results;
 - a summary's response length is at most **32768** tokens.
 
-No instance setting narrows them. A team may choose any value up to these
-limits whatever the instance defaults are, because a summary runs on the team's
-own model provider.
+No instance setting narrows them. An organization may choose any value up to
+these limits whatever the instance defaults are, because a summary runs on the
+organization's model provider.
 
 ## Built-in defaults and resetting
 
@@ -171,9 +172,9 @@ settings changed since you read them. `DELETE` is the reset.
 
 ## Related
 
-- [Search Settings](../search.md): what the ranking values do, and the team's
-  own Search Settings page.
+- [Search Settings](../search.md): what the ranking values do, and the
+  organization's Search Settings page.
 - [Embedding & Model Providers](../integrations/ai-providers.md#ai-summary):
-  the team's own AI Summary settings.
+  the organization's AI Summary settings.
 - [Upgrading](upgrading.md#search-ranking-and-ai-summary-defaults-moved-to-admin--settings-v0150):
   what happens to the `search:` and `ai_summary:` config sections in v0.15.0.

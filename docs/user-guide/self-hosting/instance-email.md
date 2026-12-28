@@ -77,11 +77,12 @@ never carried over.
 
 ### Internal hosts are allowed
 
-A [team provider](../integrations/email-provider.md) may not point at a
-loopback or private address unless the range is declared in
-`OUTBOUND_ALLOWED_CIDRS`. The instance provider is exempt from that guard: the
-instance admin is the operator, so `localhost`, a sidecar on the Docker network
-or a relay inside your VPC work without any allowlist entry.
+An [organization email provider](../integrations/email-provider.md) (or a
+legacy team provider) may not point at a loopback or private address unless the
+range is declared in `OUTBOUND_ALLOWED_CIDRS`. The instance provider is exempt
+from that guard: the instance admin is the operator, so `localhost`, a sidecar
+on the Docker network or a relay inside your VPC work without any allowlist
+entry.
 
 ## SMTP relay without a credential
 
@@ -90,8 +91,8 @@ unauthenticated relay, such as Mailpit, a sidecar Postfix or a cloud-internal
 relay: no credential is stored and no SMTP `AUTH` is attempted.
 
 This applies to the instance provider and to SMTP only. Mailgun, Postmark and
-SendGrid always need a credential, and a team's SMTP provider still needs a
-password.
+SendGrid always need a credential, and an organization's SMTP provider still
+needs a password.
 
 To turn a stored, authenticated SMTP configuration into a credential-free one,
 use **Remove configuration** and then save it again without a password. Simply
@@ -193,20 +194,20 @@ restart. Delete the section and the variables first: see
 [Upgrading from the `email:` config section](#upgrading-from-the-email-config-section).
 :::
 
-## Instance and team providers
+## Instance and organization providers
 
 Which provider carries a message is decided per message:
 
-| The team has | Mail goes through |
+| The organization has | Mail goes through |
 | --- | --- |
-| its own provider | the team's provider. It never falls back to the instance, even when it is failing. |
+| its own provider | the organization's provider (or an active legacy team provider before switching). It never falls back to the instance, even when it is failing. |
 | no provider, and the instance is configured | the instance provider |
 | no provider, and the instance is not configured | nowhere: the message is discarded |
 
-Support requests, and organization invitations sent from the web app, use the
-instance provider whatever the team has.
-See
-[Email Provider](../integrations/email-provider.md) for the team side.
+Support requests use the instance provider; organization invitations and daily
+digests use the organization's provider, or the instance's when the
+organization has none. See
+[Email Provider](../integrations/email-provider.md) for the organization side.
 
 ## Upgrading from the `email:` config section
 

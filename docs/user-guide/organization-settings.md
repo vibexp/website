@@ -65,7 +65,7 @@ Choosing **Use organization settings for all teams** switches that setting group
 
 - **The switch is one-way and cannot be undone.** Turning a switched group back on is refused (`409`).
 - Teams stop using their legacy values for that group from the next request on (for freshness, from the next evaluation run) and use the organization's setting (or the next tier below it).
-- Legacy team values are not deleted automatically — team admins can still remove stored credentials or legacy entries from the team's read-only page.
+- Legacy team values are not deleted automatically: team admins can still remove stored credentials or legacy entries from the team's read-only page.
 - For **GitHub App**, the confirmation previews which repositories every shared team will gain access to, any projects linked through another team's App, and warns that private workspaces will lose GitHub access.
 
 :::caution[Model providers have no instance default]
@@ -79,8 +79,8 @@ Existing organizations upgraded from v0.25.0 keep legacy team values active unti
 **Organization → Settings → Model Providers** lists the organization's OpenAI-compatible model endpoints. Adding one works as on a team; see [Model providers](integrations/ai-providers.md#model-providers).
 
 - **The organization's first provider becomes its default** unless you say otherwise. Teams inherit only the default.
-- **A team uses** its own default provider while overrides are allowed and it has one. Otherwise it uses the organization's default.
-- **Teams see the organization's providers** in their own list, marked as inherited. They can select them, for example for the AI summary, but they cannot see or edit their URL, configuration or key.
+- **A team uses** a legacy default provider only until the organization switches Model providers over; after that, every team uses the organization's default.
+- **Teams see the organization's providers** in their own read-only list, marked as inherited, without their URL, configuration or key.
 - **A stored key is used only for the endpoint it was entered for.** Changing the base URL or the provider type requires the API key again.
 
 ## Embedding provider
@@ -130,7 +130,7 @@ A team that had its own embedding provider before the upgrade keeps using it unt
 **Organization → Settings → Search Settings** and **AI Summary** hold the organization's default ranking profile and AI summary profile. The forms are the team's; see [Search Settings](search.md) and [AI Summary](integrations/ai-providers.md#ai-summary).
 
 - With nothing saved, the page shows **Using instance defaults** and the organization's teams use the [instance defaults](self-hosting/search-and-ai-summary-settings.md).
-- Once saved, the organization's profile applies to every team that has none of its own, or to every team while overrides are off.
+- Once saved, the organization's profile applies to every team without a legacy profile, and to every team once the organization switches that group over.
 - **Reset to defaults** drops the organization's profile, so its teams fall back to the instance defaults.
 
 A summary's provider can be the default or a named model provider. If a named provider is deleted, the profile stays and uses the default provider.
@@ -141,7 +141,7 @@ The reranking candidate cap, how much text of each result a summary reads and th
 
 **Organization → Settings → Email Provider** takes the same providers as a team (see [Email Provider](integrations/email-provider.md)), with a **test send** that goes to your own address only.
 
-- **A team's notifications** go through the team's own provider while overrides are allowed, else the organization's, else the instance's. With none of them, they are discarded.
+- **A team's notifications** go through a legacy team provider only before the organization switches Email provider over, else the organization's, else the instance's. With none of them, they are discarded.
 - **The daily digest** goes through the organization's provider, else the instance's, never a team's (since v0.25.0). Each person gets one per organization.
 - **Organization invitations** go through the organization's provider, else the instance's, never a team's.
 - **Nothing falls back silently.** If the chosen provider cannot be read or its secret cannot be decrypted, the mail is not sent, rather than going out from somebody else's address.
@@ -151,7 +151,7 @@ The reranking candidate cap, how much text of each result a summary reads and th
 
 **Organization → Settings → GitHub App** registers one GitHub App for the organization and connects one installation of it. The steps are a team's; see [GitHub App](integrations/github-app.md). The App's **Callback URL** is `<your VibeXP address>/organization/settings/github`.
 
-- **A team uses** its own App while overrides are allowed and it has one, otherwise the organization's. It lists repositories and imports projects and blueprints through it.
+- **A shared team uses** a legacy team App only before the organization switches GitHub over; otherwise it uses the organization's App to list repositories and import projects and blueprints.
 - **Every member of a team that uses the App can read every repository selected for the installation on GitHub**, private ones included. That selection is the only limit, so choose it on GitHub with this in mind. The page names the teams that use the App before you connect it.
 - **Private workspaces never use it.**
 
@@ -182,7 +182,7 @@ Over MCP, `vibexp_io_list_statuses` returns the organization's statuses too, and
 A team's **Settings** pages are read-only for all organization-owned settings:
 
 - Inherited values carry a **From organization** badge, and the page states that the setting is managed at the organization level (with a link to the organization settings page for organization owners and admins).
-- Legacy team values that are still active (before the organization switches that group over) carry a **Legacy team setting — read-only** warning. They keep working until switched, but cannot be edited or added to.
+- Legacy team values that are still active (before the organization switches that group over) carry a **Legacy team setting (read-only)** warning. They keep working until switched, but cannot be edited or added to.
 - Legacy team values that are no longer in use (after the organization switches) are marked **Not in use**. Team admins can still **delete** or **reset** legacy team values so stored credentials are never stuck.
 - The embedding page shows where the team's switch-over stands, and follows it while it runs.
 

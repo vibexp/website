@@ -65,11 +65,11 @@ The rules:
 - A custom status belongs to **one resource type**. A status you add on the
   **Prompts** tab is not available on artifacts; add it on each tab where you
   want it.
-- A slug must be unique within the team for that resource type.
+- A slug must be unique within the organization for that resource type.
 - The five built-in slugs (`active`, `draft`, `archived`, `published`,
   `expired`) are reserved on **every** resource type. You cannot, for example,
   add `published` as an artifact status.
-- A team can have at most **20 custom statuses per resource type**.
+- An organization can have at most **20 custom statuses per resource type**.
 
 ### Rename a status
 
@@ -167,10 +167,10 @@ Each status in a response has `resource_type`, `slug`, `name`, `is_system`,
 
 What the write endpoints answer when a request is refused:
 
-- `400`: an invalid slug or name, an unknown `resource_type`, or the team
-  already has 20 custom statuses for that resource type.
-- `409`: the slug is a built-in status, or the team already has that slug for
-  that resource type.
+- `400`: an invalid slug or name, an unknown `resource_type`, or the
+  organization already has 20 custom statuses for that resource type.
+- `409`: the slug is a built-in status, or the organization (or a shared team)
+  already has that slug for that resource type.
 - `423` on delete, with code `HAS_LOCKED_RESOURCES`: a locked prompt, blueprint
   or artifact carries the status.
 
