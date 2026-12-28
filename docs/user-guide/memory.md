@@ -11,7 +11,7 @@ Memory Management is an intelligent context persistence system that stores, orga
 - **Never Repeat Yourself**: Store context once, use everywhere
 - **Instant Recall**: Find any memory in milliseconds
 - **Auto-Context**: AI automatically references relevant memories
-- **Rich Metadata**: Tags, categories, and custom fields
+- **Rich Metadata**: Labels, categories, and custom fields
 - **Cross-Platform**: Web, API, and MCP access
 
 ## What Are Memories?
@@ -35,7 +35,8 @@ Memories are text-based information snippets that provide context to AI conversa
 3. Enter memory details:
    - **Text**: The memory content
    - **Project**: Organization grouping (optional)
-   - **Metadata**: Tags, category, priority, custom fields
+   - **Labels**: Free-form words to group and filter by (up to 10)
+   - **Metadata**: Category, priority, custom fields
 4. Click **Save**
 
 ### Example Memory
@@ -100,16 +101,20 @@ Set importance levels:
 - `medium`: Important but context-dependent
 - `low`: Nice-to-have background information
 
-#### Custom Tags
+#### Labels
 
-Add searchable tags:
+Group memories with labels, up to 10 per memory:
 - Technology: `typescript`, `react`, `nodejs`
 - Domain: `frontend`, `backend`, `devops`
 - Purpose: `style-guide`, `architecture`, `deployment`
 
+Labels used to be kept as tags in `metadata.tags`; since v0.13.0 they are a
+field of their own, shared with prompts, artifacts and blueprints. See
+[Labels](labels.md).
+
 ### Linking Memories to What They Explain
 
-Tags group memories; relations connect them to specific resources. A memory that
+Labels group memories; relations connect them to specific resources. A memory that
 records why a decision was made can be attached to that resource, which is then
 `explained-by` the memory, so the reasoning surfaces next to the thing it
 justifies rather than only in search. See [Relations](relations.md).
@@ -122,10 +127,12 @@ Every memory has a lifecycle **status** that controls where it appears:
 - **draft** — a work in progress. Drafts appear in default memory lists so you can keep refining them, but they are **never returned by search**, so AI tools won't pick them up as context.
 - **archived** — retired. Archived memories are hidden from default lists and from search, but remain reachable when you filter the list by the `archived` status explicitly.
 
+These three are the built-in statuses. Your team can add custom memory statuses next to them; a custom status behaves like **active** in lists and search. See [Statuses](statuses.md).
+
 ### Changing a Memory's Status
 
 - **In the app** — the memory create/edit form includes a status selector, each memory shows a status badge in the list and detail views, and the memory list has a status filter (including "All statuses") so you can find drafts and archived memories.
-- **Over MCP** — `vibexp_io_create_memory` and `vibexp_io_update_memory` both accept a `status` parameter (`active`, `draft`, or `archived`), so connected AI tools can, for example, park an unconfirmed fact as a draft or archive an outdated one.
+- **Over MCP** — `vibexp_io_create_memory` and `vibexp_io_update_memory` both accept a `status` parameter (`active`, `draft`, `archived`, or a custom status of the team), so connected AI tools can, for example, park an unconfirmed fact as a draft or archive an outdated one.
 
 :::tip
 Prefer archiving over deleting: an archived memory stops influencing search and AI context but stays available if you need it back.
@@ -166,13 +173,13 @@ operators.
 ### Advanced Filters
 
 Filter memories by:
-- **Tag**: Custom tag filtering (tags come from memory metadata)
+- **Labels**: Over the REST API, `?labels=` returns memories carrying any of
+  the listed labels (see [Labels](labels.md#filtering-by-label))
 - **Status**: Memory lifecycle status
 - **Metadata**: The metadata filter matches on any metadata key-value pairs.
   Pick a key, then one or more values (with typeahead from the values your
-  team actually uses). Keys combine with AND, values within a key with OR.
-  Tag filtering is the same mechanism applied to `metadata.tags`, and all of
-  it is applied server-side
+  team actually uses). Keys combine with AND, values within a key with OR,
+  and all of it is applied server-side
 - **Project**: Use the global project selector in the app header to scope the
   list to one project (or all)
 
@@ -202,7 +209,8 @@ similarity). When recency ranking is enabled, relevance is blended with how
 recently a memory was created or updated. Ranking is configurable **per
 team** on the team's Search Settings page (presets or advanced tuning of the
 relevance/created/updated weights and half-life), falling back to the
-instance defaults. Without an embedding provider, matching falls back to
+instance defaults an operator sets in the
+[admin area](self-hosting/search-and-ai-summary-settings.md). Without an embedding provider, matching falls back to
 keyword (full-text) search with typo tolerance.
 
 ### Manual Reference
@@ -244,10 +252,10 @@ vibexp_io_create_memory({
   project_id: "<project-uuid>",
   text: "User's testing framework preference: Jest with React Testing Library",
   status: "active", // optional: active (default), draft, or archived
+  labels: ["jest", "react", "testing"],
   metadata: {
     category: "testing",
-    priority: "medium",
-    tags: ["jest", "react", "testing"]
+    priority: "medium"
   }
 })
 ```
@@ -376,7 +384,7 @@ Code Review Guidelines:
 
 - Use consistent categories across memories
 - Assign appropriate priorities
-- Add multiple relevant tags
+- Add a few relevant labels
 - Include project context when applicable
 
 ### Organization
@@ -389,7 +397,7 @@ Code Review Guidelines:
 ### Search Optimization
 
 - Include keywords in memory text
-- Use tags for common search terms
+- Use labels for the groups you filter by
 - Add context in metadata
 - Keep memory text focused
 

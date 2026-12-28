@@ -89,6 +89,8 @@ The MCP server exposes tools across these resource groups:
 - `relations` (the `link_resources` write tool, `vibexp_io_link_resources`)
 - `metadata` (the `list_resource_metadata` key/value discovery tool; the
   `metadata` filter parameter on `vibexp_io_list_resources`)
+- `statuses` (the `list_statuses` discovery tool, `vibexp_io_list_statuses`: a
+  team's built-in and custom statuses per resource type)
 - `feeds`
 - `search`
 - `attachments`
@@ -100,6 +102,11 @@ A single generic **`delete_resource`** tool (`vibexp_io_delete_resource`)
 handles deletion across types — `resource_type` is one of `memory`,
 `artifact`, `blueprint`, or `prompt` — so the tool surface stays small instead
 of growing one delete tool per type.
+
+A single generic **`lock_resource`** tool (`vibexp_io_lock_resource`) does the
+same for locking across `prompt`, `blueprint` and `artifact`. It deliberately
+has no unlock counterpart: an agent can place a guard, only a person can remove
+one.
 
 For the public-facing server, tools follow the `vibexp_io_*` naming convention
 (for example `vibexp_io_create_prompt`, `vibexp_io_search`).

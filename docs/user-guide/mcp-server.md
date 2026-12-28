@@ -23,7 +23,7 @@ Model Context Protocol (MCP) is an open standard that enables AI applications to
 VibeXP implements MCP to expose your data through **tools** and **prompts**:
 
 - **Tools**: Actions AI can perform — search, create, update, and delete your prompts, artifacts, blueprints, memories, feeds, and attachments (see [Available Tools](#available-tools))
-- **Prompts**: Your published prompts marked **Available in MCP** appear as native MCP prompts, so connected clients can list them and render them with their placeholder arguments
+- **Prompts**: Your prompts marked **Available in MCP** that are not drafts appear as native MCP prompts, so connected clients can list them and render them with their placeholder arguments
 
 VibeXP does not expose MCP "resources" — all reads and writes go through tools, and prompt templates are additionally served as MCP prompts.
 
@@ -111,6 +111,16 @@ The consent step happens inside the VibeXP app itself, at `/oauth/consent`:
 - The page shows which client is asking for access; click **Approve** to let it connect, or deny to abort the flow.
 - Consent sessions are single-use and short-lived — if the page has expired, simply re-run the connect flow from your client.
 
+### One connection, one organization
+
+Since v0.24.0 a connection is bound to one organization. If you are in several, the consent page asks you to choose one; if you are in one, it is chosen for you.
+
+- The connected tool finds and lists only your teams and projects in that organization. A team of another organization is refused like an unknown one.
+- `vibexp_io_get_user` names the organization the connection is bound to.
+- To work in another organization, connect again and choose it on the consent page.
+- Connections made before v0.24.0 keep working and belong to the instance's default organization.
+- When you are removed from the organization, its connections stop working.
+
 ### Local Development: Zero-Config MCP Auth
 
 If you run VibeXP locally (self-hosted development), MCP authentication works **with no configuration at all**: the embedded authorization server is enabled automatically at your local server URL, and the MCP endpoint is pointed at it. Combined with the local dev login (sign in without configuring any identity provider), you can connect an MCP client to a fresh local instance out of the box. In production the embedded authorization server is explicit, opt-in configuration — see the self-hosting guide.
@@ -149,7 +159,7 @@ Most VibeXP data — prompts, artifacts, memories, and feeds — belongs to a **
 Team-scoped tools take a **required `team_id`** parameter on each call. It accepts either:
 
 - a team **UUID** (e.g. `f47ac10b-58cc-4372-a567-0e02b2c3d479`), or
-- a team **slug** (e.g. `acme-engineering`).
+- a team **slug** (e.g. `acme-engineering`). `private-workspace` always means your own personal workspace.
 
 ```
 You: "List my prompts in the acme-engineering team"
@@ -217,12 +227,14 @@ Tools that read or write team data require a `team_id` (UUID or slug) argument. 
 - **vibexp_io_get_user**: Get basic information about the currently authenticated user
 - **vibexp_io_list_teams**: List the teams you belong to (returns `uuid`, `name`, `slug`). Use the result to supply `team_id` to other tools
 - **vibexp_io_list_projects**: List a team's projects, with optional search and pagination
+- **vibexp_io_create_project**: Create a project in a team (team owners and admins only). Required: `team_id`, `name`, and `slug` (lowercase letters and digits in hyphen-separated groups). Optional: `description`, `git_url`, and `homepage`. The slug and the `git_url` must be unique in the team, so ask the assistant to look for an existing project first
 
 ### Search and resource reads
 
 - **vibexp_io_search**: Semantic search across a team's prompts, artifacts, blueprints, and memories — find knowledge by meaning, optionally narrowed by type or project
 - **vibexp_io_get_resource**: Fetch a single resource with its full content, keyed by `resource_type` — a `memory` by `id`, or an `artifact`/`blueprint` by `project_id` and `slug`
 - **vibexp_io_list_resources**: List a project's resources of one `resource_type` (`memory`, `artifact`, or `blueprint`) as slim items, filterable (status, type, text search, metadata) and paginated; call `vibexp_io_get_resource` for a single item's full content. The `metadata` parameter takes a JSON object of key to array of string values: keys are combined with AND, values within a key with OR, and an empty array means "the key exists"
+- **vibexp_io_list_statuses**: List the statuses a team can use on its prompts, artifacts, blueprints, and memories: the built-in statuses first, then the team's custom ones. Parameters: `team_id` (required) and `resource_type` (optional: `prompt`, `artifact`, `blueprint`, or `memory`; omit it to get all four). Returns `statuses[]`, each with `resource_type`, `slug`, `name`, `is_system`, and `is_live`. The `slug` is the value to pass as `status`; call this before setting or filtering by a status. An unknown `status` on a create or update tool, or on `vibexp_io_list_resources`, returns an error that lists the allowed values. See [Statuses](statuses.md)
 - **vibexp_io_list_resource_metadata**: Discover the metadata keys and values a team actually uses, so a metadata filter can be built from real data instead of guesses. Omit `key` to list the distinct metadata keys for a `resource_type` (`memory`, `artifact`, or `blueprint`); supply `key` to list that key's distinct values. Every value returned works directly in the `metadata` filter of `vibexp_io_list_resources`
 
 One generic pair of read tools covers memories, artifacts, and blueprints (keyed by `resource_type`), mirroring `vibexp_io_delete_resource`.
@@ -241,7 +253,7 @@ Edges an AI creates are recorded as **suggested** for `governed-by` and `superse
 
 - **vibexp_io_create_prompt**: Create a new prompt
 - **vibexp_io_update_prompt**: Update an existing prompt
-- **vibexp_io_render_prompt**: Render a published, MCP-exposed prompt by slug, substituting values for its `{{placeholders}}` — returns the rendered body
+- **vibexp_io_render_prompt**: Render an MCP-exposed prompt that is not a draft by slug, substituting values for its `{{placeholders}}` — returns the rendered body
 
 To *read* prompts, use `vibexp_io_render_prompt`, the generic `vibexp_io_search` tool, or the native MCP prompts your client lists (see the note below).
 
@@ -261,10 +273,12 @@ Read blueprints with the generic `vibexp_io_get_resource` / `vibexp_io_list_reso
 
 ### Memory Operations
 
-- **vibexp_io_create_memory**: Store a new memory with text, metadata, and an optional lifecycle status (`active`, `draft`, `archived`)
-- **vibexp_io_update_memory**: Update a memory's text, status, or metadata
+- **vibexp_io_create_memory**: Store a new memory with text, metadata, labels, and an optional lifecycle status (`active`, `draft`, `archived`, or a [custom status](statuses.md) of the team)
+- **vibexp_io_update_memory**: Update a memory's text, status, metadata, or labels
 
 Read memories with the generic `vibexp_io_get_resource` / `vibexp_io_list_resources` tools (`resource_type: memory`).
+
+Every create and update tool above, for prompts, artifacts, blueprints, and memories, takes an optional `labels` argument. On artifacts, blueprints, and memories it is capped at 10 labels of at most 50 characters each. On an update tool, omitting `labels` leaves them unchanged and an empty list clears them. See [Labels](labels.md).
 
 ### Feeds
 
@@ -295,8 +309,22 @@ One generic tool covers all four deletable resource types. Pass `resource_type` 
 
 Deleting a resource also removes its search embeddings, and deleting an artifact removes its attachments.
 
+### Locking Resources
+
+- **vibexp_io_lock_resource**: Lock a single prompt, blueprint, or artifact so it cannot be deleted and its identifying fields cannot be changed; its content stays editable
+
+One generic tool covers the three lockable resource types. Pass `resource_type`, the identifier(s) that type requires, and a `comment` saying why the resource is locked (required, at most 500 characters, shown to the team):
+
+| `resource_type` | Required identifiers      |
+| --------------- | ------------------------- |
+| `prompt`        | `slug`                    |
+| `artifact`      | `project_id` and `slug`   |
+| `blueprint`     | `project_id` and `slug`   |
+
+There is **no unlock tool**: a person unlocks in the web app or through the REST API. Updates and deletes made over MCP are refused on a locked resource with an error naming the locker and the reason. See [Resource locking](resource-locking.md) for what a lock freezes.
+
 :::note[Prompts are also native MCP prompts]
-Beyond the tools above, your **published** prompts marked **Available in MCP** are exposed as native MCP prompts. Clients that support MCP prompts (such as Claude Code) can list them by name (the prompt's slug), see their placeholder arguments, and render them with values filled in.
+Beyond the tools above, your prompts marked **Available in MCP** are exposed as native MCP prompts, unless they are drafts: a prompt in any other status, **Published** or one of the team's [custom statuses](statuses.md), is exposed. Clients that support MCP prompts (such as Claude Code) can list them by name (the prompt's slug), see their placeholder arguments, and render them with values filled in.
 :::
 
 ## Usage Examples

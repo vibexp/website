@@ -32,10 +32,10 @@ docker run -p 8080:8080 \
   -e DB_HOST=your-db-host -e DB_PASSWORD=secret \
   -e ENCRYPTION_KEY="$(openssl rand -base64 24 | cut -c1-32)" \
   -e FRONTEND_BASE_URL=http://localhost:8080 \
-  ghcr.io/vibexp/vibexp:0.10.0
+  ghcr.io/vibexp/vibexp:0.15.0
 ```
 
-The localhost `FRONTEND_BASE_URL` enables the dev-login bypass so you can sign in immediately. For a real deployment, set `FRONTEND_BASE_URL` to your public URL **and** configure a login provider (`AUTH_PROVIDER` + its client credentials + `SESSION_ENCRYPTION_KEY` — see [Authentication](#authentication)); otherwise the instance boots but has no way to sign in.
+The localhost `FRONTEND_BASE_URL` enables the dev-login bypass so you can sign in immediately. For a real deployment, set `FRONTEND_BASE_URL` to your public URL, `SESSION_ENCRYPTION_KEY` and `INSTANCE_ADMIN_EMAILS`, then add a sign-in provider through the setup URL the server logs at startup — see [Authentication](#authentication). Until a provider is enabled, nobody can sign in.
 
 ## Your domains
 
@@ -72,23 +72,24 @@ per team **in the app** (see [Search and embeddings](#search-and-embeddings)).
 
 ## Authentication
 
-VibeXP is **provider-agnostic** and brings its **own embedded OAuth 2.1 Authorization Server** in-house to secure the MCP endpoint — no third-party auth service required. Choose **Google**, **GitHub**, or a **generic OIDC** provider (Keycloak / Zitadel / Auth0 / Okta / …) via `AUTH_PROVIDER`:
+VibeXP is **provider-agnostic** and brings its **own embedded OAuth 2.1 Authorization Server** in-house to secure the MCP endpoint — no third-party auth service required. People sign in through **Google**, **GitHub**, or any number of **generic OIDC** providers (Keycloak / Zitadel / Auth0 / Okta / …).
+
+Since v0.15.0 the sign-in providers are not environment variables: they are stored in the database and managed in the admin area under **Settings** → **Authentication**. A new instance has none, so it logs a one-time setup URL at startup. Set these, start the instance, and open that URL to add your first provider:
 
 ```bash
-AUTH_PROVIDER=google                # one of: google, github, oidc
-SESSION_ENCRYPTION_KEY=<64 hex>     # encrypts the vx_session cookie
+SESSION_ENCRYPTION_KEY=<64 hex>              # encrypts the vx_session cookie
+INSTANCE_ADMIN_EMAILS=you@example.com        # the root admin who finishes setup
 ```
 
-To enable **several providers at once**, mount your own `config.yaml` over `/app/config.yaml` with a provider list — the multi-provider `auth.providers` field is not settable via env vars:
-
-```yaml
-auth:
-  providers: ["google", "github"]
+```bash
+docker compose logs app | grep "SETUP URL"
 ```
+
+Upgrading an instance that used `AUTH_PROVIDER` and the provider variables? They are imported at the first start and then ignored: see the [upgrade note](upgrading.md#sign-in-providers-and-the-access-allowlist-moved-to-the-database-v0150).
 
 For **local evaluation without a provider**, point `FRONTEND_BASE_URL` at localhost (the bundled compose file sets `http://localhost:8080`) — that enables the dev-login bypass, which only works on localhost. The bare image leaves `FRONTEND_BASE_URL` empty, which keeps dev-login off (fail-closed).
 
-➡️ See **[Authentication & MCP Auth](authentication.md)** for per-provider setup, the embedded Authorization Server, the full env-var matrix, and the HTTPS expectation.
+➡️ See **[Authentication & MCP Auth](authentication.md)** for first-run setup, per-provider setup, the access allowlist, the embedded Authorization Server, and the HTTPS expectation. Locked out? See **[Lockout Recovery](lockout-recovery.md)**.
 
 ## Search and embeddings
 
@@ -127,7 +128,7 @@ All disabled by default, enabled via env vars or a mounted `config.yaml` (see `b
 | Integration | Enable via | Behavior when off |
 | --- | --- | --- |
 | **Object storage** (attachments) | GCS-compatible storage: `GCS_RESOURCE_ATTACHMENTS_BUCKET` (+ `STORAGE_EMULATOR_HOST` for an emulator) | Uploads return `503` |
-| **Email** | `EMAIL_PROVIDER` (`smtp`, `mailgun`, `postmark`, `sendgrid`) + the provider's credentials | Email features disabled |
+| **Email** | Not an env var since v0.15.0: an instance admin configures SMTP, Mailgun, Postmark or SendGrid in the admin area under Settings → Email ([setup](instance-email.md)). The `EMAIL_PROVIDER` / `SMTP_*` env vars are deprecated and only imported at startup while nothing is stored ([upgrade note](upgrading.md#instance-email-moved-to-admin--settings--email-v0150)) | Instance mail is discarded |
 | **Analytics** | `VITE_GTM_ID` / `VITE_GA4_MEASUREMENT_ID` (Google Tag Manager / GA4). Setting `VITE_GTM_ID` **is** the opt-in; there is no separate enable flag, and VibeXP ships no cookie-consent gate of its own | No analytics |
 | **Private-network outbound calls** | `OUTBOUND_ALLOWED_CIDRS` (comma-separated, e.g. `172.16.0.0/12`) so the SSRF guard may reach a self-hosted embedding or model sidecar | Loopback and private destinations are refused |
 | **Telemetry** | `otel.*` in a mounted `config.yaml` (any OTLP collector) | No telemetry |
@@ -135,9 +136,9 @@ All disabled by default, enabled via env vars or a mounted `config.yaml` (see `b
 
 ## Branding
 
-The "VibeXP" name and logo are the project maintainer's brand. To white-label the app, set the branding env vars on the `app` service (`VITE_SITE_NAME`, `VITE_SITE_URL`, `VITE_BRAND_LOGO_URL`, …) — they are served to the SPA at runtime via `/config.js`, so a restart applies them without a rebuild. The independent static sites (website, blog, docs) have their own `VITE_*` / `PUBLIC_*` env vars in their repos.
+The "VibeXP" name and logo are the project maintainer's brand. To show your own company name, logo and support and legal links in the app and in its emails, sign in as an instance admin and fill in **Settings** → **Site info** in the admin area: see [Site Info (Branding)](site-info.md). A save applies without a restart or a rebuild, and VibeXP stays credited as "Powered by VibeXP". Since v0.15.0 no environment variable sets the branding. The independent static sites (website, blog, docs) have their own `VITE_*` / `PUBLIC_*` env vars in their repos.
 
 ## Next steps
 
-- [Open Source](../open-source/README.md) — license model and where to file issues.
+- [Open Source](../open-source/README.md) — license and where to file issues.
 - [Contributing](../contributing.md) — set up a dev environment and open a PR.

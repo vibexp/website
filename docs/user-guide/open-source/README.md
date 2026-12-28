@@ -8,20 +8,29 @@ The full source lives on GitHub at **[vibexp/vibexp](https://github.com/vibexp/v
 This repository is open-sourced from the production codebase. Billing and subscription code has been removed — **all features are available with no paid tiers**. Any references to "Free / Pro / Enterprise" tiers in older documentation are deployment-defined limits, not VibeXP product tiers.
 :::
 
-## License model (open-core)
+## License
 
-VibeXP uses an open-core license split. The **application core is AGPL-3.0-or-later**, and the **reusable integration tooling is MIT**:
+VibeXP is licensed under **MIT**: one license for every repository in the project.
 
 | Component | Repository | License |
 | --- | --- | --- |
-| Core REST + MCP API (`backend/`) | `vibexp/vibexp` | AGPL-3.0-or-later |
-| Web application (`frontend/`) | `vibexp/vibexp` | AGPL-3.0-or-later |
-| Website, documentation and blog | `vibexp/website` | AGPL-3.0-or-later |
+| Core REST + MCP API (`backend/`) | `vibexp/vibexp` | MIT |
+| Web application (`frontend/`) | `vibexp/vibexp` | MIT |
+| Website, documentation and blog | `vibexp/website` | MIT |
 | Command-line client | `vibexp/cli` | MIT |
 | Generated TS API client (`@vibexp/api-client`) | `vibexp/api-client-js` | MIT |
 | Design tokens + brand (`@vibexp/design-system`) | separate package | MIT |
 
-When you add files, follow the license of the repository they live in.
+Release history of the `vibexp/vibexp` license:
+
+| Releases | License |
+| --- | --- |
+| 0.14 and earlier | AGPL-3.0-or-later |
+| 0.15.0 to 0.16.x | MIT |
+| 0.17.0 | AGPL-3.0-or-later |
+| 0.18.0 and later | MIT |
+
+A published release keeps the license it shipped with.
 
 ## Repository layout
 
@@ -43,7 +52,7 @@ VibeXP is split across several repositories under [`github.com/vibexp`](https://
 
 ## Branding
 
-The "VibeXP" name and logo are brand assets of the project maintainer. If you run a fork, use your own name and branding — the site/email branding and all domains are overridable via environment variables. See [Self-Hosting → Branding](../self-hosting/README.md#branding).
+The "VibeXP" name and logo are brand assets of the project maintainer. If you run a fork, use your own name and branding — the app and email branding is set by an instance admin under Site info, and all domains are overridable via environment variables. See [Self-Hosting → Branding](../self-hosting/README.md#branding).
 
 ## Next steps
 

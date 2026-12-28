@@ -12,6 +12,18 @@ VibeXP API Keys act as secure tokens that authenticate your tools while accessin
 
 An API key acts **as its owning user**. Every call is authorized as the key's owner, with that user's role in the target team, so a key can never do more than its owner can. See [Team roles & permissions](../team-roles-and-permissions.md).
 
+### One key, one organization
+
+Since v0.24.0 a key belongs to one organization. It reaches only its owner's teams in that organization, even when the owner is also a member of others. Everything else answers as it would for someone who is not a member.
+
+- A key you create in the web app belongs to your current organization. The dialog names it, and the list shows the organization of every key.
+- Keys made before v0.24.0 belong to the instance's default organization and keep working.
+- Over the API, `POST /api/v1/api-keys` takes an optional `organization_id`. It is required if you are in more than one organization and create the key from a browser session.
+- The [instance admin API](../../developer-guide/backend/api-and-openapi.md#instance-admin-api) is the exception: the right belongs to the person, so any key of an instance admin can use it for the whole instance. Keep such keys safe.
+- When someone is removed from an organization, their keys for it are deleted. Keys for other organizations stay.
+
+Two things need you to be signed in to the web app, and answer `403` `COOKIE_SESSION_REQUIRED` with an API key: approving an app connection, and opening, accepting or declining an invitation. A token from `vibexp auth login` cannot approve connections or create API keys either.
+
 ### Key Benefits
 
 - **Seamless Integration**: No manual login required for tools
@@ -139,6 +151,7 @@ prompts = response.json()
 In the API Keys dashboard, you can see:
 
 - **Key Name**: Your descriptive name
+- **Organization**: The organization the key belongs to
 - **Prefix**: First few characters (e.g., `vxk_1234...`)
 - **Integrations**: Color-coded badges showing which integrations the key can access
   - 🟢 **CLI** (green badge)
@@ -264,6 +277,7 @@ If you notice suspicious activity:
 ### "Unauthorized" Error
 
 **Causes**:
+- The team belongs to another organization than the key
 - The key owner's team role is too low for the action (a key can never do more than its owner)
 - Trying to act on resources you don't own
 - API key lacks the required integration permission

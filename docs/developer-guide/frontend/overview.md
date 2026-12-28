@@ -57,9 +57,9 @@ frontend/src/
 ## Notable UI surfaces
 
 - **Instance-admin portal**: the `/admin` routes behind a `RequireInstanceAdmin`
-  route guard (`routes.tsx`), in their own shell (`pages/admin/`): a metrics
-  dashboard plus users (filtering, suspension, guarded delete), teams, and
-  projects management.
+  route guard, in their own shell (`pages/admin/`): a metrics dashboard,
+  organizations, account lookup by email, the audit log and the instance
+  settings.
 - **Metadata editor**: `MetadataEditor` (`components/metadata/`) for editable
   key-value metadata on Blueprint, Artifact, and Memory forms.
 - **Resource comments**: `components/comments/`, a detail-page sidebar panel, an
@@ -70,6 +70,13 @@ frontend/src/
   (`pages/teams/TeamRoutes.tsx`) with team-scoped settings under
   `/teams/:id/settings/*` (GitHub App, search ranking, email provider, model
   and embedding providers); `/settings` is personal settings only.
+- **Organization area**: `/organization/members` and `/organization/teams`
+  (`pages/organization/`), gated on the organization's `permissions` through
+  `useOrganizationPermissions`. A user with no organization gets
+  `features/no-organization/` instead of the workspace.
+- **One organization at a time**: `features/organization-scope/` mounts the team
+  and project contexts for the current organization, so nothing held in them
+  survives a switch to another one.
 - **Metadata filter**: `MetadataFilter` (`components/metadata/`), a key/value
   popover with value typeahead, on the Blueprint, Artifact, and Memory list
   pages.
@@ -80,9 +87,11 @@ frontend/src/
 In production the frontend and the API share **one origin**: the backend serves
 the embedded SPA and the API from the same port, so the image is built with a
 **relative** API base URL (`VITE_API_BASE_URL=/api/v1`) and all requests are
-same-origin. Deploy-time values (branding, MCP endpoint, analytics) are not
+same-origin. Deploy-time values (MCP endpoint, analytics) are not
 baked into the bundle either — the backend renders them at runtime as
-`/config.js` (`window.__VIBEXP_ENV__`), loaded before the SPA bundle.
+`/config.js` (`window.__VIBEXP_ENV__`), loaded before the SPA bundle. The same
+file carries the instance's company branding, its site info, as
+`window.__VIBEXP_SITE_INFO__`.
 
 In local development the two run as separate processes: the Vite dev server on
 **:5173**, the backend on **:8080**, and the SPA calls the backend directly —
@@ -98,8 +107,8 @@ embedded and served.
 ## Authentication flow (high level)
 
 Authentication is handled by the **backend's provider registry** (Google,
-GitHub, generic OIDC — `auth.providers` in the backend config); the frontend
-never holds OAuth secrets.
+GitHub, generic OIDC: the sign-in providers stored in the database and managed
+in the admin area); the frontend never holds OAuth secrets.
 
 1. The sign-in page fetches `GET /api/v1/auth/providers` and renders a
    **provider picker** from whatever this deployment has enabled

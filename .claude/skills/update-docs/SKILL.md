@@ -97,9 +97,12 @@ For each in-scope product:
 
 For each stale product:
 
-1. Check out the release tag in the product checkout:
+1. Check out the release tag in a separate worktree, so the product checkout
+   and anything running from it stay as they are. Read the source there, and
+   remove the worktree at the end:
    ```bash
-   git -C ../<repo> fetch --tags --force && git -C ../<repo> checkout <tag>
+   git -C ../<repo> fetch --tags
+   git -C ../<repo> worktree add --detach /tmp/<repo>-<tag> <tag>
    ```
 2. Read the release notes for **every** release between the last synced
    version and the latest (`gh release view <tag> --repo vibexp/<repo>
@@ -122,7 +125,7 @@ Every docs path below is relative to `docs/` in this repo.
    verifying one slice of the docs against the product source at its release
    tag. Suggested slices (adjust to where the release notes point):
 
-   **Core** (`../vibexp` at the core tag):
+   **Core** (the worktree at the core tag):
    - **Config and deployment**: `developer-guide/backend/configuration.md`,
      `developer-guide/deployment/*`, `user-guide/self-hosting/*` vs the
      config structs, example YAMLs, Dockerfile, compose files, migrations.

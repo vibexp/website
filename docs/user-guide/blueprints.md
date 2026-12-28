@@ -11,7 +11,7 @@ A blueprint is a piece of structured guidance: coding standards, architectural r
 - **Project**: the grouping a blueprint belongs to (blueprints are addressed by project + slug).
 - **Content**: the body of the blueprint (supports Markdown).
 - **Description**: an optional short summary.
-- **Status**: `active` or `expired` (archive without deleting).
+- **Status**: `active` or `expired` (archive without deleting), or one of your team's custom statuses: see [Statuses](statuses.md).
 - **Metadata**: optional custom key/value fields.
 - **Path**: the canonical repo-relative path the blueprint maps to (for example `.claude/skills/deploy/SKILL.md` or `CLAUDE.md`). Derived server-side from the blueprint's type and subtype for VibeXP-authored blueprints, or the verbatim source path for imported ones. Display-only. See [Blueprint paths](#blueprint-paths).
 - **Type and subtype**: which AI tool and category the blueprint targets (Claude Code, Cursor, Codex, and the Agent Skills category).
@@ -41,9 +41,11 @@ These three are not isolated: a resource can be marked `governed-by` the bluepri
 
 To edit, open a blueprint and choose **Edit**, make your changes, and save.
 
+A locked blueprint cannot be deleted, and some of its fields (slug, status, type, subtype, project, labels, metadata, path) are frozen until it is unlocked. See [Resource locking](resource-locking.md).
+
 The create and edit form includes a key-value metadata editor for adding or changing metadata pairs directly in the UI.
 
-To query blueprints by the metadata they carry, see [Metadata filtering](metadata-filtering.md).
+To query blueprints by the metadata they carry, see [Metadata filtering](metadata-filtering.md). Blueprints also carry up to 10 free-form [labels](labels.md), filterable over the REST API with `?labels=`.
 
 :::note
 A blueprint's slug is unique **per project**. Two projects can each have a blueprint with the same slug.
@@ -82,7 +84,7 @@ Blueprints keep a **content-version history**. Each save snapshots the previous 
 
 - **View version history**: browse past versions, newest first.
 - **Inspect a version**: open any earlier snapshot.
-- **Restore**: roll a blueprint back to an earlier version. The pre-restore content is snapshotted as a new version first, so you can move between recent snapshots freely.
+- **Restore**: roll a blueprint back to an earlier version. The pre-restore content is snapshotted as a new version first, so you can move between recent snapshots freely. Since v0.25.0 a restore also brings back the title, description and metadata found in the version's frontmatter. A title or description the frontmatter does not name, as in blueprints written in VibeXP, stays as it is, and so does the metadata of a [locked](resource-locking.md) blueprint.
 
 :::note[Version retention limit]
 Version history is bounded by an operator-configurable retention limit (**20 versions per blueprint by default**). When the limit is reached, the oldest versions are pruned as new ones are created, so don't rely on very old versions staying available forever on a default deployment.
@@ -126,6 +128,26 @@ Re-importing an existing blueprint reconciles by outcome, and **your local VibeX
 | **Up to date** | The repo file is unchanged since the last import. | Nothing changes. |
 | **Updated** | The repo file changed and you had not edited the blueprint in VibeXP. | The blueprint is refreshed from the repo. |
 | **Conflict** | The repo file changed but you had edited the blueprint in VibeXP. | Your local edits are kept; the repo change is not applied. |
+| **Other repository** | A blueprint imported from another repository already uses the path or slug. | That blueprint is left alone, unless you choose to replace it. |
+
+In the web app, the import report lists new and updated blueprints under **Success**, and the last two outcomes under **Unchanged**, each with the reason.
+
+### Blueprints from another repository
+
+Since v0.25.0 an import updates only the blueprints that came from the same repository. To take over one from another repository:
+
+1. Open the **Unchanged** tab of the import report and select the blueprints.
+2. Choose **Replace selected**, check the list, and confirm with **Replace**.
+
+The whole import then runs again, so other files that changed since are imported too. The replaced content stays in the version history. The extra files of a replaced skill are deleted and cannot be restored. A locked blueprint is not replaced until someone unlocks it.
+
+In the API, send the blueprints' IDs as `replace_blueprint_ids` with the import. They are in `conflict_items`, with the cause `other_repository`.
+
+### Renamed repositories
+
+Blueprints imported from GitHub remember which repository they came from, even if it is renamed or another repository takes its name. Blueprints imported before v0.25.0 get this with their next import, so import your repositories once after upgrading.
+
+If another repository took the name before that import, VibeXP cannot tell the two apart. Check the blueprints of such a project before you import.
 
 ## How AI tools read blueprints over MCP
 

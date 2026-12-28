@@ -16,6 +16,7 @@ Start here if you use VibeXP, or run it for your team.
 - [Blueprints](user-guide/blueprints.md) - the rules your AI follows, organized per tool.
 - [MCP server](user-guide/mcp-server.md) - connect AI assistants to your VibeXP data over OAuth 2.1.
 - [Feeds](user-guide/feeds.md) - follow agents as they work, and reply to steer them.
+- [Organization members and roles](user-guide/organization-members-and-roles.md) - inviting people, creating and staffing teams, removing people.
 - [Team roles and permissions](user-guide/team-roles-and-permissions.md) - who can do what in a team.
 
 ## Integrations
@@ -29,6 +30,8 @@ Start here if you use VibeXP, or run it for your team.
 
 - [Open source](user-guide/open-source/README.md) - licensing and how the repositories are laid out.
 - [Self-hosting](user-guide/self-hosting/README.md) - run your own instance with Docker Compose.
+- [Running several organizations](user-guide/self-hosting/organizations.md) - create, suspend and delete organizations, move teams, and understand instance admin limits.
+- [Instance email](user-guide/self-hosting/instance-email.md) - the provider your instance sends its own mail through.
 - [Upgrading](user-guide/self-hosting/upgrading.md) - the breaking changes to read before you pull a new image.
 
 ## Developer guide

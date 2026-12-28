@@ -9,7 +9,7 @@ Navigate to **Prompts** → **My Prompts** from the left sidebar to see your pro
 The prompts list displays:
 - **Name**: Prompt title with icons indicating special features (MCP-enabled, references, etc.)
 - **Description**: Brief summary of the prompt's purpose
-- **Status**: Draft (yellow badge) or Published (green badge)
+- **Status**: Draft (yellow badge), Published (green badge), or one of your team's [custom statuses](../statuses.md)
 - **Updated**: Last modification date
 - **Actions**: View, Edit, and Delete buttons
 
@@ -39,6 +39,7 @@ Click the **All Status** dropdown to filter by:
 - **All Status**: Show all prompts regardless of status
 - **Draft**: Show only work-in-progress prompts
 - **Published**: Show only finalized prompts
+- Any [custom status](../statuses.md) your team has added for prompts
 
 Use this to focus on prompts that need finishing or to view only production-ready templates.
 
@@ -91,6 +92,8 @@ To permanently remove a prompt:
 1. Locate the prompt in your list
 2. Click the **Delete** button (trash icon) in the Actions column
 3. Confirm deletion in the dialog that appears
+
+A locked prompt cannot be deleted, and some of its fields (slug, status, project, labels, MCP availability) are frozen until it is unlocked. See [Resource locking](../resource-locking.md).
 
 **Warning:** Deleted prompts cannot be recovered. If other prompts reference the deleted prompt using the `@` syntax, those references will fail to resolve.
 

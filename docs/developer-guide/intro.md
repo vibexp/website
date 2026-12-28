@@ -15,7 +15,7 @@ base for prompts, blueprints, memory, artifacts, feeds, and MCP integrations
 that every AI tool (Claude Code, Cursor, VS Code, and anything that speaks MCP)
 can read from and write back to.
 
-The project is open source under **AGPL-3.0-or-later** and lives in a single
+The project is open source under the **MIT** license and lives in a single
 public repository:
 
 ```text
@@ -75,8 +75,9 @@ repos under the [`vibexp` organization](https://github.com/vibexp).
   origin as the API — one image, one port.
 - **Deployment-agnostic.** Built with a relative `VITE_API_BASE_URL=/api/v1`
   (same-origin, no proxy to configure) and configured at **runtime** via the
-  backend-served `/config.js` (`window.__VIBEXP_ENV__`) — branding and
-  analytics change with an env var and a restart, not a rebuild. The frontend
+  backend-served `/config.js` (`window.__VIBEXP_ENV__`) — the MCP endpoint
+  and analytics change with an env var and a restart, not a rebuild, and
+  company branding is edited in the admin area (site info). The frontend
   never hardcodes a backend origin.
 
 ### Shared packages

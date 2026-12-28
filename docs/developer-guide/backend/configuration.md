@@ -37,8 +37,9 @@ own file over that path to take full control.
   service refuses to start otherwise. Generate one with `openssl rand -hex 16`
   (32 hex chars = 32 bytes).
 - Rate limits must be ≥ 1, retention windows must be in `1..3650` days,
-  search-ranking weights must be valid, and the OAuth-AS token lifespans must
-  be positive and ordered. All are validated at startup.
+  search-ranking weights must be valid (while the deprecated `search:` section
+  still loads), and the OAuth-AS token lifespans must be positive and ordered.
+  All are validated at startup.
 :::
 
 ## Interpolation grammar
@@ -146,31 +147,38 @@ localhost `frontend.base_url` already permits reserved destinations.
 
 ## Authentication
 
-Selects and configures the web-login identity providers. See
-[Authentication](authentication.md) for the full model.
+Session, dev-login, recovery and root-admin settings. The web-login identity
+providers and the access allowlist are stored in the database since v0.15.0 and
+edited in the admin area; the keys marked deprecated below are only imported at
+startup while nothing is stored. See [Authentication](authentication.md) for
+the full model.
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `auth.providers` | `[]` | Web-login providers to enable **simultaneously**: any of `google`, `github`, `oidc` (case-insensitive). Empty disables web login (dev login still works). Takes precedence over `auth.provider`. |
-| `auth.provider` | _(empty)_ | Backward-compatible single-provider shim; used only when `auth.providers` is empty. |
+| `auth.providers` | `[]` | **Deprecated since v0.15.0** (imported at startup while no provider is stored, otherwise ignored). Web-login providers to enable **simultaneously**: any of `google`, `github`, `oidc` (case-insensitive). Empty disables web login (dev login still works). Takes precedence over `auth.provider`. |
+| `auth.provider` | _(empty)_ | **Deprecated since v0.15.0**, like `auth.providers`. Backward-compatible single-provider shim; used only when `auth.providers` is empty. |
 | `auth.session_encryption_key` | `${SESSION_ENCRYPTION_KEY}` | Hex secret (**64 hex chars = 32 bytes**) backing the AES-256-GCM session cookie and the OAuth state HMAC. Empty disables cookie session auth. Generate with `openssl rand -hex 32`. |
 | `auth.dev_login_enabled` | `false` when unset (the shipped `config.example.yaml` and baked Docker config set `true`) | Gates `/api/v1/auth/dev/login`. Effective only when `true` **and** the environment is detected as local development. |
-| `auth.access_allowlist.domains` | `[]` | Allowed email domains (matched exactly against the part after the last `@`). |
-| `auth.access_allowlist.emails` | `[]` | Allowed exact email addresses. A user may sign in if **either** list matches; both empty means open registration. While active, sign-in also requires a provider-verified email (unverified accounts are denied). |
-| `auth.instance_admins` | `[]` | Emails designated as instance administrators. Drives `is_instance_admin` and the `/api/v1/admin` portal; matched case-insensitively and validated as emails at startup. |
+| `auth.access_allowlist.domains` | `[]` | **Deprecated since v0.15.0** (imported at startup while no allowlist is stored, otherwise ignored). Allowed email domains (matched exactly against the part after the last `@`). |
+| `auth.access_allowlist.emails` | `[]` | **Deprecated since v0.15.0**, like `domains`. Allowed exact email addresses. A user may sign in if **either** list matches; both empty means open registration. While active, sign-in also requires a provider-verified email (unverified accounts are denied). |
+| `auth.recovery_mode` | `false` | Break-glass after an authentication lockout: forces setup mode on and logs a new one-time `SETUP URL` on every start, while the stored providers keep working. Wired to `AUTH_SETTINGS_RECOVERY_MODE` in the Docker config. |
+| `auth.session_recheck_interval` | `15m` | Since v0.19.0. How often a session signed in through an identity provider that issued a refresh token is re-checked against it; a refused refresh ends the session. Must be positive. Wired to `AUTH_SESSION_RECHECK_INTERVAL` in the Docker config. See [Single Sign-On](../../user-guide/self-hosting/single-sign-on.md#access-re-check). |
+| `auth.instance_admins` | `[]` | Emails designated as **root** instance administrators; further admins are granted in the admin area. Drives `is_instance_admin` and the `/api/v1/admin` portal; matched case-insensitively and validated as emails at startup. |
 
 :::caution
-Provider misconfiguration is never fatal: an unknown name in `auth.providers`,
-missing credentials, or failed OIDC discovery logs a **warning** and skips that
-provider — the backend still boots. The enabled set is exposed at
+Provider misconfiguration is never fatal: a stored provider that cannot be
+built (failed OIDC discovery, say) is skipped and reported as unhealthy in the
+admin area, and the backend still boots. The enabled set is exposed at
 `GET /api/v1/auth/providers` for the login UI's provider picker.
 :::
 
-### Per-provider blocks
+### Per-provider blocks (deprecated)
 
-Each provider has its own block; set the secret in `.env` and the rest in
-`config.yaml`. All redirect URIs default to
-`http://localhost:8080/api/v1/auth/callback`.
+**Deprecated since v0.15.0.** These blocks are read only by the startup import:
+an enabled, complete provider is copied into the database while no provider is
+stored, and the block is ignored from then on. The `redirect_uri` values are
+not used at all: every provider redirects to
+`<frontend.base_url>/api/v1/auth/callback`.
 
 | Key | Purpose |
 | --- | --- |
@@ -239,16 +247,20 @@ production set them explicitly (e.g. `https://connect.example.com/mcp/v1/common`
 
 The `frontend` block holds the SPA base URL plus deploy-time, non-secret values
 the backend serves to the SPA at **`/config.js`** (as
-`window.__VIBEXP_ENV__`). Each field mirrors a `VITE_*` value the frontend
-would otherwise bake in at build time; empty values fall back to the SPA's
-built-in defaults.
+`window.__VIBEXP_ENV__`). Each of those fields mirrors a `VITE_*` value the
+frontend would otherwise bake in at build time; empty values fall back to the
+SPA's built-in defaults.
+
+Company branding is not here. Since v0.15.0 the name, logo and support and
+legal links are the instance's site info, stored in the database and edited in
+the admin area: see
+[Site Info (Branding)](../../user-guide/self-hosting/site-info.md). The seven
+branding keys this block used to hold are ignored, as listed in
+[Upgrading](../../user-guide/self-hosting/upgrading.md#company-branding-moved-to-site-info-v0150).
 
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `frontend.base_url` | `http://localhost:5173` | Public URL of the web app (redirects, email links). Also the **local-development detection signal**: a localhost value enables dev-only paths. In the combined image, set it to your public URL. |
-| `frontend.site_name` / `frontend.site_legal_name` / `frontend.site_url` | _(empty)_ | Branding shown by the SPA. |
-| `frontend.terms_url` / `frontend.privacy_url` / `frontend.support_email` | _(empty)_ | Legal/support links. |
-| `frontend.brand_logo_url` | _(empty)_ | Logo URL. |
 | `frontend.mcp_endpoint` | _(empty)_ | MCP endpoint URL shown in the connect UI. |
 | `frontend.error_type_base_uri` | _(empty)_ | RFC 9457 base URI the SPA links error codes to. |
 | `frontend.gtm_id` / `frontend.ga4_measurement_id` | _(empty)_ | Optional analytics. Setting `gtm_id` **is** the opt-in: the SPA loads Google Tag Manager only when it is non-empty. There is no separate enable flag, and VibeXP ships no cookie-consent gate of its own, so configure consent inside your own tag container. |
@@ -260,15 +272,24 @@ built-in defaults.
 
 ## Search ranking
 
-When `recency_ranking_enabled` is `false` (default) results keep
-relevance-only ordering; `true` blends relevance and freshness by the weights.
-Weights must be non-negative and not all zero; the half-life and candidate cap
-must be positive (validated at startup).
+:::caution[Deprecated since v0.15.0]
+The `search:` section no longer sets the instance defaults. They are stored in
+the database and edited in the admin area, under **Settings** → **Search**: see
+[Search & AI Summary Settings](../../user-guide/self-hosting/search-and-ai-summary-settings.md).
+A section that differs from the built-in defaults is imported at startup when
+nothing is stored yet, and ignored otherwise. The section is scheduled for
+removal in the next minor release: see
+[Upgrading](../../user-guide/self-hosting/upgrading.md#search-ranking-and-ai-summary-defaults-moved-to-admin--settings-v0150).
+:::
 
-These are **instance defaults**: each team inherits them and can override them
-on its Search Settings page (Teams → Settings → Search) or via
-`/api/v1/{team_id}/settings/search`, except `search.rank_candidate_cap`, which
-is instance-only and never team-overridable.
+The keys below still load in v0.15.0, and only feed that import. Weights must
+be non-negative and not all zero; the half-life and candidate cap must be
+positive (still validated at startup).
+
+The values they import are **instance defaults**: each team inherits them and
+can override them on its Search Settings page (Teams → Settings → Search) or
+via `/api/v1/{team_id}/settings/search`, except the candidate cap, which is
+instance-only and never team-overridable.
 
 | Key | Default | Purpose |
 | --- | --- | --- |
@@ -278,6 +299,21 @@ is instance-only and never team-overridable.
 | `search.rank_weight_updated` | `0.2` | Weight of update recency. |
 | `search.rank_half_life_days` | `90.0` | Freshness decay half-life (max 36500). |
 | `search.rank_candidate_cap` | `200` | Re-rank candidate pool size (max 5000). |
+
+## AI summary
+
+:::caution[Deprecated since v0.15.0]
+The `ai_summary:` section, and the `AI_SUMMARY_ENABLED`, `AI_SUMMARY_TOP_N`,
+`AI_SUMMARY_REQUEST_TIMEOUT` and `AI_SUMMARY_STYLE` variables that feed it in
+the published image, no longer set the instance defaults. They are stored in
+the database and edited in the admin area, under **Settings** → **AI Summary**:
+see
+[Search & AI Summary Settings](../../user-guide/self-hosting/search-and-ai-summary-settings.md#ai-summary).
+The section is imported at startup under the same conditions as `search:`, and
+is scheduled for removal in the next minor release. `ai_summary.max_top_n` and
+`ai_summary.max_output_tokens_ceiling` are ignored and never imported. See
+[Upgrading](../../user-guide/self-hosting/upgrading.md#search-ranking-and-ai-summary-defaults-moved-to-admin--settings-v0150).
+:::
 
 ## Embeddings
 
@@ -319,19 +355,38 @@ not in `config.yaml`.
 
 ## Email
 
+:::caution[Deprecated in v0.15.0]
+The `email:` section no longer configures instance mail. Since v0.15.0 the
+instance provider is stored in the database and an instance admin edits it in
+the admin area, under Settings → Email: see
+[Instance Email](../../user-guide/self-hosting/instance-email.md).
+
+The keys below are read at startup only to import a populated section into the
+database when nothing is stored there yet: for an upgrading instance, on the
+first start of v0.15.0. While a provider is stored the section is ignored, and
+it is removed in the next minor release.
+The exact rules are in the
+[upgrade note](../../user-guide/self-hosting/upgrading.md#instance-email-moved-to-admin--settings--email-v0150).
+:::
+
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `email.provider` | `smtp` | `smtp`, `mailgun`, `postmark`, or `sendgrid`. |
-| `email.from_address` | `dev@vibexp.local` (example file) | Sender address for all providers. Empty falls back to `email.smtp.username`. |
-| `email.contact_recipient_address` | _(empty)_ | Inbox for support notification emails. Falls back to `from_address`, then `smtp.username`. |
-| `email.privacy_policy_url` | `https://example.com/privacy-policy` | Privacy-policy link in transactional email footers. |
+| `email.from_address` | `dev@vibexp.local` (example file) | Sender address for all providers. Empty falls back to `email.smtp.username` when that is itself an email address; with neither, nothing is imported. |
+| `email.contact_recipient_address` | _(empty)_ | Inbox for support notification emails. Empty uses the from address. |
+
+The privacy policy URL key this section used to hold is gone: v0.15.0 ignores
+it, logs a warning at startup while it is still set, and does not import it.
+The privacy policy link is part of the instance's
+[site info](../../user-guide/self-hosting/site-info.md) now, set in the admin
+area.
 
 **SMTP** (`email.provider: smtp`). Dev defaults point at Mailpit (UI at
 `http://localhost:8025`).
 
 | Key | Dev default | Purpose |
 | --- | --- | --- |
-| `email.smtp.host` | `localhost` | SMTP host. When the host or port is absent the provider falls back to a no-op stub. |
+| `email.smtp.host` | `localhost` | SMTP host. Imported only when host and port are both set and either a password is set or the pair differs from the built-in default `smtp.gmail.com:587`. |
 | `email.smtp.port` | `1025` | SMTP port. |
 | `email.smtp.username` | `dev` | SMTP username. |
 | `email.smtp.password` | `${SMTP_PASSWORD}` | SMTP password (secret). |
@@ -357,12 +412,14 @@ not in `config.yaml`.
 | --- | --- |
 | `email.sendgrid.api_key` | `${SENDGRID_API_KEY}` — API key with the "Mail Send" permission (required). |
 
-The instance provider is also the **fallback** for teams without their own
-provider: each team can configure its own provider in the app (Teams →
-Settings → Email Provider; see [Email Provider](../../user-guide/integrations/email-provider.md)),
-and team credentials are stored encrypted with `security.encryption_key`, and
+The [instance provider](../../user-guide/self-hosting/instance-email.md) is
+also the **fallback** for teams without their own provider: each team can
+configure its own provider in the app (Teams → Settings → Email Provider; see
+[Email Provider](../../user-guide/integrations/email-provider.md)). Instance and
+team credentials are both stored encrypted with `security.encryption_key`, and
 rotating that key invalidates them. Support mail always uses the instance
-provider.
+provider. When neither a team provider nor an instance provider is configured,
+the mail is discarded.
 
 ## GitHub App
 
@@ -418,31 +475,29 @@ does not matter. A job that panics, fails, or times out is logged and the
 schedule still advances; on shutdown the loop waits for the job in flight to
 return before exiting.
 
-Nothing has moved onto it yet, so the externally driven
-[internal job endpoints](#internal-jobs-pubsub-oidc) (`/internal/jobs/*`,
-retention and digests) still need their external scheduler.
+Today it runs one job type, freshness-rule evaluation (`freshness_evaluate`):
+every team with freshness rules gets a schedule that flags resources nobody has
+read for long enough. Retention and digests have not moved onto it, so the
+externally driven [internal job endpoints](#internal-jobs-pubsub-oidc)
+(`/internal/jobs/*`) still need their external scheduler.
 
 Schedules live in the `schedules` table (migration `012_schedules`) and their
 interval has a **1-hour floor**, enforced both in code and by a database check
 constraint.
 
-| Key | Default | Purpose |
-| --- | --- | --- |
-| `scheduler.enabled` | `true` | Turns the loop on. `false` means nothing is claimed or run. |
-| `scheduler.tick_interval` | `1m` | How often the loop looks for due schedules. A polling cadence, not a job cadence. |
-| `scheduler.job_timeout` | `10m` | Bounds a single job handler invocation. |
-| `scheduler.due_limit` | `100` | Caps how many due schedules one tick claims. |
+| Key | Default | Env var | Purpose |
+| --- | --- | --- | --- |
+| `scheduler.enabled` | `true` | `SCHEDULER_ENABLED` | Turns the loop on. `false` means nothing is claimed or run. |
+| `scheduler.tick_interval` | `1m` | `SCHEDULER_TICK_INTERVAL` | How often the loop looks for due schedules. A polling cadence, not a job cadence. |
+| `scheduler.job_timeout` | `10m` | `SCHEDULER_JOB_TIMEOUT` | Bounds a single job handler invocation. |
+| `scheduler.due_limit` | `100` | `SCHEDULER_DUE_LIMIT` | Caps how many due schedules one tick claims. |
 
 :::note
-These four keys have **no `${VAR}` wiring in the image's baked config**, so they
-cannot be set with an environment variable. Mount your own `config.yaml` to
-change them.
-:::
-
-:::caution[No user-facing schedules yet]
-As of v0.10.0 this is platform plumbing only. No job types are registered, no
-schedule rows are created, and there is no API, MCP tool, or UI for schedules.
-The engine runs and does nothing until a feature registers a handler.
+The published image's baked config wires all four keys to these environment
+variables, so on `docker run` you can tune or disable the scheduler with `-e`
+alone. `SCHEDULER_ENABLED=false` also stops freshness-rule evaluation. Mounting
+your own `config.yaml` remains the alternative; `config.example.yaml` sets the
+keys as literals, so a config file built from it ignores these variables.
 :::
 
 ## Deployment environment detection
