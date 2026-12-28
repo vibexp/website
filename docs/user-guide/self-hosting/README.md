@@ -111,7 +111,7 @@ Prefixes are added only to the text sent to the provider; nothing extra is store
 
 A team's **Embedding Providers** page shows its embedding **coverage**, with one-click **Reprocess pending** and **Clear all embeddings** actions. Choosing another model puts teams with content back on keyword search until you [switch them over](../organization-settings.md#the-embedding-switch-over).
 
-OpenAI-compatible LLM endpoints are set for the organization under **Organization** → **Settings** → **Model Providers**. While the organization allows it, teams can also bring their own under Settings → Integration → **Model Providers** (encrypted API keys, connectivity validation on save).
+OpenAI-compatible LLM endpoints are set for the organization under **Organization** → **Settings** → **Model Providers** (encrypted API keys, connectivity validation on save). Legacy team model providers from before v0.26.0 are read-only and removable only.
 
 :::caution[Running the endpoint on your own private network?]
 An SSRF guard refuses outbound calls to loopback and private addresses, so a sidecar on a Docker subnet or on localhost is unreachable by default. Declare its range in `OUTBOUND_ALLOWED_CIDRS` (for example `172.16.0.0/12` for Docker bridge networks, or `127.0.0.1/32` for a same-host Ollama). Link-local (cloud metadata) and multicast ranges can never be allowlisted, and an entry that overlaps them fails startup. Local development is already exempt.
@@ -132,7 +132,7 @@ All disabled by default, enabled via env vars or a mounted `config.yaml` (see `b
 | **Analytics** | `VITE_GTM_ID` / `VITE_GA4_MEASUREMENT_ID` (Google Tag Manager / GA4). Setting `VITE_GTM_ID` **is** the opt-in; there is no separate enable flag, and VibeXP ships no cookie-consent gate of its own | No analytics |
 | **Private-network outbound calls** | `OUTBOUND_ALLOWED_CIDRS` (comma-separated, e.g. `172.16.0.0/12`) so the SSRF guard may reach a self-hosted embedding or model sidecar | Loopback and private destinations are refused |
 | **Telemetry** | `otel.*` in a mounted `config.yaml` (any OTLP collector) | No telemetry |
-| **GitHub App** | Not an env var: each team registers its own App in-app under Settings → GitHub Integration ([setup](../integrations/github-app.md)) | Team has no GitHub integration |
+| **GitHub App** | Not an env var: each organization registers its App in-app under **Organization** → **Settings** → **GitHub App** ([setup](../integrations/github-app.md)) | Organization has no GitHub integration |
 
 ## Branding
 
