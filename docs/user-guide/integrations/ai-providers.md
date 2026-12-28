@@ -53,6 +53,8 @@ owner or admin sets the organization's one provider:
 | Chunk size | 1000 | How much text goes into each embedding chunk. |
 | Chunk overlap | 200 | Overlap between chunks (must be smaller than the chunk size). |
 | Concurrency | 1 | Max concurrent embedding requests sent to this provider. |
+| Batch size | 32 | Chunks per embedding request, 1 to 32. Lower it for slow or CPU-only providers. |
+| Request timeout (seconds) | 30 | Time allowed per embedding request, 5 to 300. Raise it for slow or CPU-only providers. |
 | Query / document prefix | _(empty)_ | Optional instruction prefixes for asymmetric models (mxbai, BGE, E5). |
 
 3. Save. The provider is **validated on save**: VibeXP calls the endpoint and
@@ -80,8 +82,9 @@ content is embedded, pending, or failed. Two actions are available:
 :::caution[Changing the model puts teams back on keyword search]
 Choosing another model for the organization's provider, or deleting it, puts
 every team with content back on keyword search until the switch-over has
-embedded it with the new model. Editing only chunk sizing, concurrency, or
-prefixes fills gaps instead.
+embedded it with the new model. Editing only chunk sizing, concurrency,
+batch size, request timeout or prefixes keeps the existing embeddings. The new
+values apply to content embedded from then on.
 :::
 
 ### Without a provider

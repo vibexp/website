@@ -8,8 +8,11 @@ end-user-oriented overview, see [Contributing](../../user-guide/contributing.md)
 Create a focused topic branch from `main`:
 
 ```bash
-git switch -c feat/team-switcher main
+git switch -c feature/416-team-switcher main
 ```
+
+Branch names follow `feature|minor|patch/{issue}-{slug}`, where `{issue}` is
+the open issue the PR links. `release/X.Y.x` is reserved for maintenance lines.
 
 Keep each PR focused on a single change. Smaller PRs are reviewed faster and are
 easier to revert if something goes wrong. Add or update tests where it makes
@@ -36,13 +39,24 @@ chore(backend): bump pgvector to the latest patch
 Common types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `perf`.
 Common scopes: `backend`, `frontend` (plus narrower scopes where useful).
 
+## New features need community review first
+
+A feature request from an outside contributor is labelled
+`needs-community-review` and stays open for at least 14 days. It gets
+`ready-for-pr` once at least 3 people other than the author back it (a
+reaction or a comment with their own use case), or when the maintainer applies
+it. A PR for a feature whose issue lacks `ready-for-pr` is not reviewed. Bugs,
+docs, dependency and security fixes are not features.
+
 ## Open a pull request
 
 1. Run the relevant lint / test / build targets locally first (see below) so CI
    passes on the first try.
-2. Push your branch and open a PR using the template.
-3. Fill in **What** and **Why**, and link related issues with `Closes #123`
-   (or `Part of #123` for partial work).
+2. Push your branch and open a PR.
+3. Fill in **What** and **Why**. **Every PR must link an open issue**: use a
+   closing keyword (`Fixes #123` or `Closes #123`) or link it from the
+   **Development** sidebar. The `pr-linked-issue` check fails otherwise; the
+   `no-issue-needed` label is the escape hatch for trivial PRs.
 4. Wait for **CI to pass** — it runs the same `make` targets you ran locally.
 
 ### Run the checks locally first
@@ -145,5 +159,4 @@ Follow the private disclosure process in the repository's
 
 This project adheres to the
 [Contributor Covenant](https://www.contributor-covenant.org/). By participating,
-you are expected to uphold it — see the repository's
-[`CODE_OF_CONDUCT.md`](https://github.com/vibexp/vibexp/blob/main/CODE_OF_CONDUCT.md).
+you are expected to uphold it.

@@ -6,8 +6,8 @@ For deeper architecture, configuration, and code-generation details, see the [De
 
 ## Prerequisites
 
-- **Node.js** >= 20 (for the frontend)
-- **Go** 1.25 (see `backend/go.mod` for the exact version) for the backend
+- **Node.js** >= 22.22.0 (for the frontend)
+- **Go** 1.26 (see `backend/go.mod` for the exact version) for the backend
 - **Docker** + Docker Compose (for the database and the self-host stack)
 - Optionally **Bun** for the CLI
 

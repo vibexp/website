@@ -323,12 +323,14 @@ is **no** external AI service and **no** message broker.
 
 :::caution[Not in config.yaml since v0.4.0]
 There is **no `embedding` block** in `config.yaml`. All embedding settings are
-**per-team embedding providers**, managed in the app (Settings) or via
-`/api/v1/{team_id}/settings/embedding-providers`. A leftover `embedding:` block
+on the **organization's embedding provider**, managed in the app
+(**Organization** → **Settings**) or via
+`/api/v1/organizations/{organization_id}/settings/embedding-provider`. Until
+v0.23.0 each team had its own. A leftover `embedding:` block
 in an old config file is silently ignored.
 :::
 
-Each per-team embedding provider stores:
+The embedding provider stores:
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
@@ -337,21 +339,26 @@ Each per-team embedding provider stores:
 | `chunk_size` | `1000` | Rune-based chunk size for the in-Go chunker. |
 | `chunk_overlap` | `200` | Overlap between chunks (must be smaller than the chunk size). |
 | `concurrency` | `1` | Max concurrent embedding requests sent to this provider. |
+| `batch_size` | `32` | Since v0.19.0. Chunks per embedding request, 1 to 32. Lower it for slow or CPU-only providers. |
+| `request_timeout_seconds` | `30` | Since v0.19.0. Timeout for one embedding request, 5 to 300 seconds. An entity's whole embedding job gets enough time for all its batches at this pace, capped at 20 minutes. |
 | `query_prefix` / `document_prefix` | _(empty)_ | Optional prefixes for asymmetric models (mxbai, BGE, E5) prepended to queries and documents. |
 
 Provider behavior:
 
 - Providers are validated on save and must return **1024-dimension** vectors.
   The width is locked to the pgvector column and is not configurable.
-- Changing a provider's identity (endpoint or model) **wipes and re-embeds**
-  that team's vectors. Coverage, one-click reprocess, and clear-all-embeddings
-  actions are available on the settings page and API.
+- Choosing another model puts teams with content back on keyword search until
+  the [embedding switch-over](../../user-guide/organization-settings.md#the-embedding-switch-over)
+  has embedded their content again. Coverage, one-click reprocess, and
+  clear-all-embeddings actions are available per team, on its settings page and
+  API.
 - If no provider is configured, entities are still saved and search falls back
   to keyword (full-text) mode.
 
-Per-team **model providers** (bring-your-own OpenAI-compatible LLM endpoints)
-are also managed in-app, under `/api/v1/{team_id}/settings/model-providers`,
-not in `config.yaml`.
+**Model providers** (bring-your-own OpenAI-compatible LLM endpoints) are also
+managed in-app, not in `config.yaml`: the organization's under
+`/api/v1/organizations/{organization_id}/settings/model-providers`, a team's own
+under `/api/v1/{team_id}/settings/model-providers`.
 
 ## Email
 
@@ -390,6 +397,7 @@ area.
 | `email.smtp.port` | `1025` | SMTP port. |
 | `email.smtp.username` | `dev` | SMTP username. |
 | `email.smtp.password` | `${SMTP_PASSWORD}` | SMTP password (secret). |
+| `email.smtp.tls_mode` | `opportunistic` | Since v0.19.0. `opportunistic` (STARTTLS when offered, clear text otherwise), `starttls` (require STARTTLS, fail closed) or `implicit` (TLS from the first byte, SMTPS on port 465). Any other value fails startup. `SMTP_TLS_MODE` in the published image. Like the rest of the section, imported only when no instance provider is stored. |
 
 **Mailgun** (`email.provider: mailgun`).
 

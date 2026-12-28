@@ -57,7 +57,7 @@ instead, mount your own `config.yaml` over the baked path (there is a commented
 `volumes:` entry on the `app` service) — start from `backend/config.example.yaml`.
 
 Compose is optional: with a reachable pgvector-enabled PostgreSQL, a single
-`docker run -p 8080:8080 -e DB_HOST=... ghcr.io/vibexp/vibexp:0.15.0` works
+`docker run -p 8080:8080 -e DB_HOST=... ghcr.io/vibexp/vibexp:0.25.0` works
 anywhere. The image is multi-arch (`linux/amd64` + `linux/arm64`). See
 [Docker & Compose](docker.md) and the
 [Configuration Reference](configuration-reference.md).
@@ -126,21 +126,23 @@ and [Backend Configuration](../backend/configuration.md).
 
 ## Optional: file attachments
 
-File uploads need GCS-compatible object storage. The compose file ships a
-commented-out **GCS emulator** (`fsouza/fake-gcs-server`). To enable uploads,
-uncomment the `gcs` service and the `STORAGE_EMULATOR_HOST` /
-`GCS_RESOURCE_ATTACHMENTS_BUCKET` variables on the `app` service. See
-[Docker & Compose](docker.md).
+File uploads need an object store: a local filesystem volume
+(`STORAGE_BACKEND=filesystem`), S3 or an S3-compatible store such as MinIO
+(`STORAGE_BACKEND=s3`), or GCS (`STORAGE_BACKEND` unset). The compose file ships
+each option as commented-out variables on the `app` service. See
+[Docker & Compose](docker.md#optional-file-attachments).
 
 ## Optional: semantic search
 
 Embeddings are generated **in-process** — there is no separate AI service. The
 embedding vector width is **fixed at 1024 in code** (locked to the pgvector
 column), so pick a model that outputs 1024 dimensions; providers are validated
-on save. Embedding providers are configured **per team in the app** (an
-OpenAI-compatible endpoint plus model, chunk sizing, concurrency, and optional
-query/document prefixes), not via environment variables. Changing a provider's
-identity wipes and re-embeds that team's data. Without a configured provider,
+on save. The embedding provider is configured **per organization in the app** (an
+OpenAI-compatible endpoint plus model, chunk sizing, concurrency, request
+batch size and timeout, and optional query/document prefixes), not via
+environment variables. Choosing another model needs an
+[embedding switch-over](../../user-guide/organization-settings.md#the-embedding-switch-over).
+Without a configured provider,
 embedding is skipped and entities still save; only semantic search is
 unavailable (keyword search still works).
 

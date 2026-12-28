@@ -135,8 +135,7 @@ to `embedding_providers` for asymmetric embedding models.
 
 ## Validating migrations
 
-The CI and pre-commit hooks check that migrations are well-formed. Run the same
-check locally:
+CI checks that migrations are well-formed. Run the same check locally:
 
 ```bash
 make backend-check-migrations

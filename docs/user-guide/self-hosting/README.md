@@ -8,7 +8,7 @@ This page summarizes the deployment setup in the [`vibexp/vibexp`](https://githu
 
 ## Prerequisites
 
-- **Docker + Docker Compose** (for the quick start), **or** Node 20+ / Go 1.25+ for local dev.
+- **Docker + Docker Compose** (for the quick start), **or** Node 22.22+ / Go 1.26+ for local dev (the Makefile pins Go 1.26.12).
 - **PostgreSQL with the [`pgvector`](https://github.com/pgvector/pgvector) extension** (the bundled compose file uses `pgvector/pgvector:pg17`). On managed Postgres the connecting role must be allowed to `CREATE EXTENSION` for `vector`, `pg_trgm`, `pgcrypto`, and `uuid-ossp`, or migrations fail at startup. Already running the bundled Postgres on a populated volume? See [Upgrading Postgres to 17](postgres-pg17-migration.md) before you pull.
 - A **login provider** for production sign-in — Google, GitHub, or any OIDC provider (see [Authentication](#authentication)) — or use the dev-login bypass for local evaluation.
 - *(For semantic search)* an OpenAI-compatible embeddings endpoint configured in-app — see [Search and embeddings](#search-and-embeddings). No external embedding service is required to boot.
@@ -32,7 +32,7 @@ docker run -p 8080:8080 \
   -e DB_HOST=your-db-host -e DB_PASSWORD=secret \
   -e ENCRYPTION_KEY="$(openssl rand -base64 24 | cut -c1-32)" \
   -e FRONTEND_BASE_URL=http://localhost:8080 \
-  ghcr.io/vibexp/vibexp:0.15.0
+  ghcr.io/vibexp/vibexp:0.25.0
 ```
 
 The localhost `FRONTEND_BASE_URL` enables the dev-login bypass so you can sign in immediately. For a real deployment, set `FRONTEND_BASE_URL` to your public URL, `SESSION_ENCRYPTION_KEY` and `INSTANCE_ADMIN_EMAILS`, then add a sign-in provider through the setup URL the server logs at startup — see [Authentication](#authentication). Until a provider is enabled, nobody can sign in.
@@ -68,7 +68,7 @@ each team after upgrading).
 :::
 
 There is no embedding env var: embedding and model providers are configured
-per team **in the app** (see [Search and embeddings](#search-and-embeddings)).
+per organization **in the app** (see [Search and embeddings](#search-and-embeddings)).
 
 ## Authentication
 
@@ -95,7 +95,7 @@ For **local evaluation without a provider**, point `FRONTEND_BASE_URL` at localh
 
 Embeddings are generated **in-process** — an event-bus worker chunks, embeds, and stores content in pgvector. There is **no external AI service** to run and no `AI_SERVICE_URL`.
 
-The embedding provider (any OpenAI-compatible embeddings endpoint: OpenAI, Ollama, vLLM, TEI, …) is configured **per team, in-app**, not via environment variables: Settings → Integration → **Embedding Providers**. Each provider stores the endpoint, encrypted API key, model id, chunk sizing, request concurrency, and optional query/document prefixes. Providers are validated on save and must return **1024-dimension** vectors; the width is locked to the pgvector column and is not configurable.
+The embedding provider (any OpenAI-compatible embeddings endpoint: OpenAI, Ollama, vLLM, TEI, …) is configured **per organization, in-app**, not via environment variables: **Organization** → **Settings** → **Embedding Provider**. It stores the endpoint, encrypted API key, model id, chunk sizing, request concurrency, request batch size (1 to 32, default 32) and request timeout (5 to 300 seconds, default 30), and optional query/document prefixes. The provider is validated on save and must return **1024-dimension** vectors; the width is locked to the pgvector column and is not configurable.
 
 :::tip[Recommended prefixes per model family]
 Asymmetric embedding models want different instruction prefixes for queries vs. documents. The provider dialog ships one-click presets:
@@ -109,9 +109,9 @@ Asymmetric embedding models want different instruction prefixes for queries vs. 
 Prefixes are added only to the text sent to the provider; nothing extra is stored. Leaving both empty is correct for symmetric models.
 :::
 
-The settings page also shows embedding **coverage** per team, with one-click **Reprocess pending** and **Clear all embeddings** actions. Changing a provider's identity (endpoint or model) wipes and re-embeds that team's data automatically.
+A team's **Embedding Providers** page shows its embedding **coverage**, with one-click **Reprocess pending** and **Clear all embeddings** actions. Choosing another model puts teams with content back on keyword search until you [switch them over](../organization-settings.md#the-embedding-switch-over).
 
-Teams can also bring their own OpenAI-compatible LLM endpoints under Settings → Integration → **Model Providers** (encrypted API keys, connectivity validation on save).
+OpenAI-compatible LLM endpoints are set for the organization under **Organization** → **Settings** → **Model Providers**. While the organization allows it, teams can also bring their own under Settings → Integration → **Model Providers** (encrypted API keys, connectivity validation on save).
 
 :::caution[Running the endpoint on your own private network?]
 An SSRF guard refuses outbound calls to loopback and private addresses, so a sidecar on a Docker subnet or on localhost is unreachable by default. Declare its range in `OUTBOUND_ALLOWED_CIDRS` (for example `172.16.0.0/12` for Docker bridge networks, or `127.0.0.1/32` for a same-host Ollama). Link-local (cloud metadata) and multicast ranges can never be allowlisted, and an entry that overlaps them fails startup. Local development is already exempt.
