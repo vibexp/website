@@ -16,14 +16,14 @@ The bundled `docker-compose.yml` tracks `latest`. Pin to `X.Y.Z` instead if you
 want upgrades to be a deliberate step:
 
 ```yaml
-image: ghcr.io/vibexp/vibexp:0.10.0
+image: ghcr.io/vibexp/vibexp:0.25.0
 ```
 
 **Patch releases are supported on the newest minor line only.** Now that
-`0.10.0` has shipped, fixes go to `0.10.x`, not `0.9.x`. To stay on a supported
+`0.25.0` has shipped, fixes go to `0.25.x`, not `0.24.x`. To stay on a supported
 version, follow the newest minor.
 
-A patch release (`0.10.0` to `0.10.1`) contains bug fixes and security fixes
+A patch release (`0.25.0` to `0.25.1`) contains bug fixes and security fixes
 only. It never adds a database migration and never changes the API, so it is
 always a straight image bump with no action on your side. Anything that needs a
 schema or API change ships as a minor release and appears below if it requires
@@ -38,36 +38,77 @@ in between.
 
 ### Running several organizations on one instance (v0.25.0)
 
-This release enables multiple isolated organizations on one instance: see [Running Several Organizations](organizations.md) and [Belonging to several organizations](../organization-members-and-roles.md#belonging-to-several-organizations). On a single-organization instance nothing changes for everyday users, except the admin API and account-deletion changes below.
+One instance can now host several isolated organizations: see [Running Several Organizations](organizations.md) and [Belonging to several organizations](../organization-members-and-roles.md#belonging-to-several-organizations). With a single organization little changes for everyday users, and nothing needs configuring. The changes to the admin API, to deleting accounts and to digests below apply to every instance.
 
-**Back up the database first.** The upgrade runs migrations `032`–`035` (including the multi-organization migrations `033`–`035`: per-membership default team, owner invitations, organization deletion guard). v0.24.x does not start on the migrated database; going back means restoring a backup.
+**Back up the database first.** Migration `032` runs when the new version starts, and v0.24.0 does not start on the migrated database. Going back means restoring the backup. Do not run the old and the new version side by side.
 
-**27 deprecated `/api/v1/admin` endpoints are removed.** The instance-wide lists, details, analytics, configuration reads and CSV exports for users, teams and projects under `/api/v1/admin` (plus `GET /api/v1/admin/users/{id}/notification-preferences`) are gone. Use the endpoints under `/api/v1/organizations/{organization_id}` instead. To find an account by email as an instance admin, use the new `POST /api/v1/admin/users/lookup`.
+**If the upgrade stops with "migration 032 could not lock its tables within 5 minutes"**, something else kept using the database. Nothing was changed, but the database is marked as half migrated. Stop the other process, clear the mark, and start again:
 
-**Admin user responses and allowlist preview reshaped:**
+```sql
+UPDATE schema_migrations SET version = 31, dirty = false WHERE version = 32;
+```
 
-- `AdminUserDetail` drops `memberships` (team names and roles) and returns `organizations: [{id, name}]` for the account's active memberships only.
-- `AdminSavedFilterListName` keeps only `audit`.
-- `POST /api/v1/admin/auth/allowlist/preview` returns per-organization counts in `by_organization` and an empty `sample: []` once the instance has two or more organizations. Single-organization instances keep the email sample.
-- Admin-issued setup and reset links now write an audit event into **every active organization** the account belongs to, in addition to the instance audit log.
+**Import your GitHub repositories once after upgrading.** Blueprints imported from GitHub now remember which repository they came from, even if it is renamed or another repository takes its name. Blueprints imported before this version get this with their next import.
 
-**Deleting an account hands over teams and freezes private workspaces for 30 days:**
+:::caution[Check projects whose repository name was reused]
+If another repository took the name before that import, VibeXP cannot tell the two apart. Check the blueprints of such a project before you import. See [Blueprints from another repository](../blueprints.md#blueprints-from-another-repository).
+:::
 
-- Shared teams the user owns no longer block `DELETE /api/v1/admin/users/{id}`: each passes to the longest-standing active owner (or admin) of its organization. A delete is still refused (`409` problem details, naming no team) if the user is the only owner of an organization or owns a team in an organization with nobody to take it.
-- Instead of deleting private workspaces immediately, deleting an account freezes each private workspace for **30 days** so the organization's owners or admins can transfer it to a shared team before the daily purge deletes it. Restoring a deleted account is refused (`409`).
+**The instance admin no longer browses users, teams and projects.** The instance-wide lists, details, metrics and CSV exports are gone. An account is found by its exact email address, in **Admin Portal → Accounts**. Organization owners and admins keep the pages for their members, teams and projects in the [Organization area](../organization-members-and-roles.md#look-at-members-teams-and-projects). If you used the CSV exports in a script, there is no replacement for them; read the organization's lists instead.
 
-**Sign-up once there are two or more organizations:**
+**27 operations under `/api/v1/admin` are removed.** 23 of them were deprecated in v0.24.0. The three CSV exports and the read of a user's notification preferences were not. In the table, `{org}` is `/api/v1/organizations/{organization_id}`, and its operations need a role in that organization.
 
-- Adding a second organization requires a pending invitation (to a verified email address) for every new account, regardless of whether registration mode is **Open** or **Invitation only**. Root admins remain exempt.
-- Accounts created via `POST /api/v1/admin/users` join no organization when 2+ organizations exist, and passing `teams` is refused.
-- A verified root admin who signs in is automatically made owner of the default organization only while it is the only organization on the instance.
+| Removed (`GET`, under `/api/v1/admin`) | Use instead |
+| --- | --- |
+| `/users` | `POST /api/v1/admin/users/lookup` for one account, or `GET {org}/members` |
+| `/users/export` | None |
+| `/users/{id}/insights` | `GET {org}/members/{user_id}/insights` |
+| `/users/{id}/resource-access-metrics` | `GET {org}/members/{user_id}/resource-access-metrics` |
+| `/users/{id}/resource-creation-metrics` | `GET {org}/members/{user_id}/resource-creation-metrics` |
+| `/users/{id}/timeline` | None |
+| `/users/{id}/top-accessed-resources` | None |
+| `/users/{id}/notification-preferences` | None |
+| `/teams` | `GET {org}/teams` |
+| `/teams/export` | None |
+| `/teams/{id}` | `GET {org}/teams` |
+| `/teams/{id}/config/ai-summary` | `GET {org}/teams/{team_id}/config/ai-summary` |
+| `/teams/{id}/config/artifact-types` | `GET {org}/teams/{team_id}/config/artifact-types` |
+| `/teams/{id}/config/email-provider` | `GET {org}/teams/{team_id}/config/email-provider` |
+| `/teams/{id}/config/embedding-providers` | `GET {org}/teams/{team_id}/config/embedding-providers` |
+| `/teams/{id}/config/freshness` | `GET {org}/teams/{team_id}/config/freshness` |
+| `/teams/{id}/config/github` | `GET {org}/teams/{team_id}/config/github` |
+| `/teams/{id}/config/model-providers` | `GET {org}/teams/{team_id}/config/model-providers` |
+| `/teams/{id}/config/search` | `GET {org}/teams/{team_id}/config/search` |
+| `/teams/{id}/config/settings-audit` | `GET {org}/teams/{team_id}/config/settings-audit` |
+| `/projects` | `GET {org}/projects` |
+| `/projects/export` | None |
+| `/projects/{id}` | `GET {org}/projects/{project_id}` |
+| `/projects/{id}/config` | `GET {org}/projects/{project_id}/config` |
+| `/projects/{id}/resource-access-metrics` | `GET {org}/projects/{project_id}/resource-access-metrics` |
+| `/projects/{id}/resource-creation-metrics` | `GET {org}/projects/{project_id}/resource-creation-metrics` |
+| `/projects/{id}/top-accessed-resources` | None |
 
-**Per-organization default team (`GET /api/v1/auth/me`):**
+`GET`, `PATCH` and `DELETE` on `/api/v1/admin/users/{id}`, `POST /api/v1/admin/users`, and the suspend, reactivate, sign-in link and password operations stay.
 
-- Top-level `default_team_id` on `GET /api/v1/auth/me` is **deprecated** (scheduled for removal after one minor). Read `organizations[].default_team_id` instead, along with `last_organization_id` and `organizations[].status`.
-- Browser sessions record the active organization with `PUT /api/v1/account/last-organization`; API keys and OAuth/MCP tokens receive `403` there and keep the organization in their own context.
+**Deleting an account hands over its teams and keeps its private workspaces for 30 days:**
 
-**Notifications and digests are per organization.** Digests are grouped per organization and sent through that organization's email provider, and notifications from suspended or left organizations are hidden and not delivered.
+- Shared teams the person owns no longer stop the delete. Each passes to the longest-standing active owner of its organization, or to the longest-standing active admin if there is no other owner.
+- The delete is still refused with `409` if the person is the only owner of an organization, or owns a team in an organization with nobody to take it. The answer names no team.
+- Each private workspace is kept for 30 days. Until then, owners and admins of its organization can [transfer it to a shared team](../organization-members-and-roles.md#the-30-day-hold). Afterwards it is deleted for good. A deleted account cannot be restored.
+
+**Digests are per organization.** A person gets one digest email per organization, sent through that organization's email provider, or the instance's if it has none. A team's own email provider is no longer used for the digest, only for the emails sent right away. Nothing is sent for an organization the person left or that is suspended.
+
+**Sign-up needs an invitation once a second organization exists**, whatever the [registration mode](password-sign-in.md#registration-mode). Root admins are exempt. See [Sign-up behaviour with more than one organization](organizations.md#sign-up-behaviour-with-more-than-one-organization).
+
+**Smaller API changes:**
+
+- `default_team_id` of a user is **deprecated** and will be removed in a later version. Read `organizations[].default_team_id` from `GET /api/v1/auth/me`. That answer also has `last_organization_id`.
+- An account in the admin API (`AdminUserDetail`) no longer has `memberships`. It has `organizations`, with the `id` and `name` of each organization the account is an active member of.
+- The `token` of an organization invitation is optional. It is left out for owner invitations.
+- `date_from` and `date_to` of an agent's executions accept a date (`2026-01-31`) or an RFC 3339 time with a time zone (`2026-01-31T10:00:00Z`). Anything else answers `400`.
+- `POST /api/v1/admin/auth/allowlist/preview` returns counts in `by_organization` and an empty `sample` once there are several organizations.
+- Saved filters of the admin area exist only for the audit log (`AdminSavedFilterListName` is only `audit`).
+- Requests that change instance settings, or a team's search and AI summary settings, are now also checked for unknown and missing fields when the path ends with a slash.
 
 ### Keys, connections and the audit log belong to an organization (v0.24.0)
 

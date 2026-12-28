@@ -1,8 +1,13 @@
 # Email Provider
 
-Each team can bring its own email provider. Notifications and the team's daily
-digest then go out through the team's account, from the
-team's own address, instead of the instance-wide provider.
+Each team can bring its own email provider. Emails about a single notification
+then go out through the team's account, from the team's own address, instead of
+the instance-wide provider.
+
+The **daily digest** never uses the team's provider. Since v0.25.0 each person
+gets one digest per organization, with the notifications grouped by team, sent
+through the [organization's provider](../organization-settings.md#email-provider),
+or the instance's when the organization has none.
 
 A team without its own provider **inherits its
 [organization's provider](../organization-settings.md#email-provider)**, or the
@@ -56,8 +61,8 @@ the team to the instance provider.
 
 :::caution[A broken provider does not fall back]
 Automatic fallback to the instance provider happens only when a team has **no**
-provider of its own. Once a team configures one, all of its mail goes through
-it: if the credential breaks or the from address starts hard-bouncing, the
+provider of its own. Once a team configures one, all of its notification emails
+go through it: if the credential breaks or the from address starts hard-bouncing, the
 team's mail fails rather than reverting to the instance. Watch the health
 status, and verify the from domain (SPF/DKIM) with your provider so messages
 are accepted.

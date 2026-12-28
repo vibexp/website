@@ -43,7 +43,9 @@ resource relations, v0.8.0), and `011_consolidated` (v0.9.0, squashing the
 post-v0.8.0 increments: user status, per-team search settings, per-team
 GitHub App configs, per-team email providers, and the removal of AI-tool
 hook ingestion, billing/subscriptions, and Firebase web push), and `012`
-(schedules, v0.10.0). A pre-existing
+(schedules, v0.10.0). Later releases follow the same pattern: what was added
+since the last release is usually squashed into one `NNN_consolidated` pair, up
+to `032_consolidated` in v0.25.0. A pre-existing
 pre-v0.3.0 database must be stamped to the matching version so the
 consolidated files are never re-run against a populated schema.
 :::
@@ -72,6 +74,26 @@ The current set (`.up.sql` shown; each has a matching `.down.sql`):
 010_resource_relations.up.sql
 011_consolidated.up.sql
 012_schedules.up.sql
+013_consolidated.up.sql
+014_embedding_jobs.up.sql
+015_team_settings_audit.up.sql
+016_consolidated.up.sql
+017_team_ai_summary_settings.up.sql
+018_prompt_references_team_scope.up.sql
+019_consolidated.up.sql
+020_instance_site_info.up.sql
+021_move_privacy_url_to_site_info.up.sql
+022_consolidated.up.sql
+023_consolidated.up.sql
+024_consolidated.up.sql
+025_organizations.up.sql
+026_organization_first_owners.up.sql
+027_audit_events_organization.up.sql
+028_team_slugs_per_organization.up.sql
+029_consolidated.up.sql
+030_consolidated.up.sql
+031_consolidated.up.sql
+032_consolidated.up.sql
 ```
 
 `NNN` is a zero-padded, strictly increasing sequence number. Every `.up.sql` must
@@ -131,12 +153,12 @@ deliberate renumberings such as post-release consolidations.
 ## Adding a migration
 
 1. Pick the next sequence number (one higher than the current maximum; with
-   `012` as the newest shipped migration, the next one is `013`).
+   `032` as the newest shipped migration, the next one is `033`).
 2. Create both files:
 
    ```bash
-   touch backend/migrations/013_add_widgets_table.up.sql
-   touch backend/migrations/013_add_widgets_table.down.sql
+   touch backend/migrations/033_add_widgets_table.up.sql
+   touch backend/migrations/033_add_widgets_table.down.sql
    ```
 
 3. Write the forward schema change in `.up.sql` and the exact rollback in

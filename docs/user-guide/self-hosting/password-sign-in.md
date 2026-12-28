@@ -45,7 +45,7 @@ The mode decides who can get a **new** account. Accounts that already exist are 
 
 | Mode | Who gets a new account |
 | --- | --- |
-| **Open** (default) | Anyone a sign-in provider accepts, the first time they sign in, within the [access allowlist](authentication.md#restricting-who-can-sign-in-optional). Anyone invited to the organization or created by an admin. |
+| **Open** (default) | Anyone a sign-in provider accepts, the first time they sign in, within the [access allowlist](authentication.md#restricting-who-can-sign-in-optional). Anyone invited to an organization or created by an admin. |
 | **Invitation only** | Only someone with a pending [organization invitation](../organization-members-and-roles.md#invite-people) sent to their address, or an account an admin creates. A provider sign-in that would create an account is refused with "Sign-up is by invitation only". |
 
 Under **Invitation only**, a provider sign-in that would create an account is accepted only when the provider reports the email address as **verified** and the address either has a pending organization invitation or is a [root admin](instance-admin.md#root-admins-and-granted-admins).
@@ -83,11 +83,15 @@ So on a password-only instance, losing the last admin password puts the instance
 
 ## Create users and hand over setup links
 
-In the admin portal, **Users** → **New user** creates an account and its personal workspace before the person ever signs in.
+**New user** on **Organization → Members** creates an account before the person ever signs in. Only instance admins see the button. The account joins the organization and gets its private workspace there.
 
 - **Email** is the only required field. **Name** is optional.
 - **Expected identity provider** is a label for your records only; it does not pre-link a provider account.
 - **Add to teams** places the account in up to 50 shared teams, as **Member** or **Admin**, from the start.
+
+:::note[With several organizations, invite people instead]
+Once the instance has two or more organizations, an account made with **New user** joins none of them, and adding it to teams is refused. An [invitation](../organization-members-and-roles.md#invite-people) creates the account and puts it in the right organization in one step.
+:::
 
 After **Create user**, the dialog says how the person gets in:
 
@@ -99,11 +103,11 @@ After **Create user**, the dialog says how the person gets in:
 
 A setup link works **once** and for **7 days**. A root admin's link is never shown on screen (it would hand over a root admin account): set up email, or use the setup page or the recovery command for that address.
 
-On the user's page, **Sign-in methods** shows **Pending setup** until the account has a way in. The **Users** list marks such accounts **Pending setup** too, and its **Account setup** filter (**Any setup**, **Pending setup**, **Set up**) lists only those or only the others. For a pending account, **Get setup link** emails a new link or shows it here; any earlier setup link stops working, emailed or shown.
+To find the account again, look up its email address in **Admin Portal → Accounts**. **Sign-in methods** there shows **Pending setup** until the account has a way in. For a pending account, **Get setup link** emails a new link or shows it here; any earlier setup link stops working, emailed or shown.
 
 ## Reset or remove a password
 
-On the page of an account that has a password:
+Look the account up in **Admin Portal → Accounts**, or open the **Account** tab of the member's page in an organization you belong to. If the account has a password:
 
 - **Reset password** emails a reset link (it works for 1 hour) or shows it here once (it works for 24 hours). By default the current password and the person's sessions keep working until they use the link.
 - **Sign out and disable the current password now** is for a password that may be known to someone else. It asks again, then disables the current password at once and signs the person out everywhere. Their page then shows **Password (disabled)**, and on their side **Disabled by an administrator**: only a new link from an admin lets them set a password again.
