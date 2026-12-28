@@ -68,7 +68,7 @@ See [Authentication & MCP Auth](authentication.md) for how sign-in is configured
 
 Instance admins get an **`/admin` portal** in the web app, reachable from the **Admin Portal** entry in the user menu:
 
-- **Dashboard**: instance-wide counts (users, teams, prompts, artifacts, memories) and the running backend version.
+- **Dashboard**: instance-wide counts, such as users, teams, projects, prompts and API keys, and the running backend version.
 - **Organizations**: create, rename, appoint owners, suspend, reactivate, schedule 30-day deletion and move shared teams between organizations, with aggregate counts only. See [Running Several Organizations](organizations.md).
 - **Accounts**: look up an account by exact email address (showing account identity and the names of its active organizations only) to edit, suspend, reactivate, issue sign-in links, remove passwords or delete the account.
 - **Audit log**: sign-ins, account changes, organization lifecycle, team moves and instance settings. Events of teams and organizations are in each [organization's audit log](../organization-members-and-roles.md#the-organizations-audit-log). The retention of both is set here, under **Settings** → **Audit log**: 2 weeks by default, up to 52.
@@ -77,7 +77,7 @@ Instance admins get an **`/admin` portal** in the web app, reachable from the **
 
 Day-to-day member, team and project management lives in each organization's **Organization** area: see [Look at members, teams and projects](../organization-members-and-roles.md#look-at-members-teams-and-projects).
 
-Account-level actions stay with instance admins, in **Admin Portal → Accounts** (exact email lookup) and on the **Account** tab of a member's page inside an organization you belong to. Every setup or password-reset link an instance admin issues writes an audit event into every active organization that account belongs to.
+Account-level actions stay with instance admins, in **Admin Portal → Accounts** (exact email lookup) and on the **Account** tab of a member's page inside an organization you belong to. To create an account, use **New user** on **Organization → Members**: see [Create users and hand over setup links](password-sign-in.md#create-users-and-hand-over-setup-links). Every setup or password-reset link an instance admin issues writes an audit event into every active organization that account belongs to.
 
 Removing someone who left one organization is done on **Organization → Members**: it keeps their private workspace for 30 days so it can be [restored or transferred](../organization-members-and-roles.md#the-30-day-hold) without affecting their other organizations.
 

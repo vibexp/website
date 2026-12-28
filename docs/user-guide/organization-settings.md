@@ -128,7 +128,8 @@ The reranking candidate cap, how much text of each result a summary reads and th
 
 **Organization → Settings → Email Provider** takes the same providers as a team (see [Email Provider](integrations/email-provider.md)), with a **test send** that goes to your own address only.
 
-- **A team's mail** (notifications, the daily digest) goes through the team's own provider while overrides are allowed, else the organization's, else the instance's. With none of them, it is discarded.
+- **A team's notifications** go through the team's own provider while overrides are allowed, else the organization's, else the instance's. With none of them, they are discarded.
+- **The daily digest** goes through the organization's provider, else the instance's, never a team's (since v0.25.0). Each person gets one per organization.
 - **Organization invitations** go through the organization's provider, else the instance's, never a team's.
 - **Nothing falls back silently.** If the chosen provider cannot be read or its secret cannot be decrypted, the mail is not sent, rather than going out from somebody else's address.
 - **A stored secret is used only for the destination it was saved for.** Changing the provider type, the SMTP host, port or username, or the Mailgun domain or base URL requires the secret again. This applies to team providers too.

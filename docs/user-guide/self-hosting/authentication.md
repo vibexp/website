@@ -185,7 +185,7 @@ The **Access allowlist** card on the same page restricts sign-in by email domain
 
 A user is allowed if **either** list matches. **Save allowlist** stores the lists, and **Reset to open access** removes them.
 
-**The allowlist is enforced immediately, not only at sign-in.** It is checked at sign-in, when an MCP client asks for consent, and on every request of a user who is already signed in. A change is picked up within a few seconds, with no restart. So when a save would shut out people who are signed in, the page first shows how many signed-in users would be signed out, with a sample of their addresses, and the confirmation button reads **Save and sign them out**. Their next request ends their session, and they cannot sign in again until the allowlist lets them.
+**The allowlist is enforced immediately, not only at sign-in.** It is checked at sign-in, when an MCP client asks for consent, and on every request of a user who is already signed in. A change is picked up within a few seconds, with no restart. So when a save would shut out people who are signed in, the page first shows how many signed-in users would be signed out, with a sample of their addresses (on an instance with several organizations, a count for each organization instead), and the confirmation button reads **Save and sign them out**. Their next request ends their session, and they cannot sign in again until the allowlist lets them.
 
 Two more rules apply while the allowlist is restricted:
 

@@ -47,8 +47,11 @@ files mirror the path domains.
 ### Instance-admin API
 
 The `admin` domain (`paths/admin.yaml`) is the instance-admin surface at
-`/api/v1/admin/*`: `getAdminStats`, `listAdminUsers`, `getAdminUser`,
-`listAdminTeams`, and `getAdminTeam`. It is **instance-admin-only**. The routes
+`/api/v1/admin/*`: instance settings and statistics, the instance audit log,
+accounts (`lookupAdminUser`, `getAdminUser`, ...) and organizations (create,
+suspend, delete, move a team). It returns no lists of users, teams or projects;
+those are under `/api/v1/organizations/{organization_id}`. It is
+**instance-admin-only**. The routes
 are mounted behind optional auth plus an instance-admin check, so non-admins and
 unauthenticated callers alike get **404**. The surface is not advertised.
 

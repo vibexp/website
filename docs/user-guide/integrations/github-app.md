@@ -135,7 +135,13 @@ Once the App is registered and verified, use **Install on GitHub** to install it
 on the account or organization whose repositories you want, choose the
 repositories, and complete the redirect back to VibeXP.
 
-The team can now list and import from those repositories.
+The team can now list and import from those repositories. See [Importing blueprints from GitHub](../blueprints.md#importing-blueprints-from-github) for what an import creates, updates and leaves alone.
+
+:::note[Import once after upgrading to v0.25.0]
+Blueprints imported from GitHub now remember which repository they came from, even if it is renamed or another repository takes its name. Blueprints imported before v0.25.0 get this with their next import, so import your repositories once after upgrading.
+
+If another repository took the name before that import, VibeXP cannot tell the two apart. Check the blueprints of such a project before you import.
+:::
 
 ## Rotating the webhook URL
 

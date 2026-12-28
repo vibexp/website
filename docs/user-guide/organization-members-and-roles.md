@@ -1,6 +1,6 @@
 # Organization members & roles
 
-An **organization** is the level above teams. Everyone on a VibeXP instance belongs to at least one organization, and each organization owns its teams, settings, audit log and credentials. Since v0.22.0 the web app has an **Organization** area, where owners and admins invite people, create and staff teams, and remove people who leave.
+An **organization** is the level above teams. People work in the organizations they are a member of, and each organization owns its teams, settings, audit log and credentials. Since v0.22.0 the web app has an **Organization** area, where owners and admins invite people, create and staff teams, and remove people who leave.
 
 Every instance starts with one organization named "Default organization". Since v0.25.0, an [instance admin](self-hosting/organizations.md) can create more organizations on the same instance, and one account can belong to several of them.
 
@@ -66,7 +66,7 @@ The team's page then shows a **Managing** badge, with the **Overview** and **Set
 Private workspaces are never included. Nobody but their owner can open or manage them.
 
 :::caution[Inside a team, your team role counts]
-If you are in a team, you have the rights of your **team** role there, whatever your organization role is. An organization admin who is a plain Member of a team cannot rename it, change its settings or manage its members, although **Organization → Teams** still offers **Rename** and **Delete** for it. Ask the team's Owner or an Admin to change your team role.
+If you are in a team, you have the rights of your **team** role there, whatever your organization role is. An organization admin who is a plain Member of a team cannot rename it, change its settings or manage its members, and since v0.25.0 **Organization → Teams** offers **Rename** and **Delete** only where you may use them. Ask the team's Owner or an Admin to change your team role.
 :::
 
 An organization owner or admin can add themselves to a team they manage. From then on they see its content, like any other member. The audit log records the addition.
@@ -112,7 +112,7 @@ Only organization owners and admins can create teams. Choose **Create team** on 
 
 You are the owner unless you pick someone else from the organization. If you do, you are not in the team yourself, but you can still [manage it](#managing-a-team-you-are-not-in).
 
-**Organization → Teams** lists every shared team with its owner and member count, including teams you are not in. The menu in each row has **Open**, **Rename** and **Delete**.
+**Organization → Teams** lists every shared team with its owner and member count, including teams you are not in. The menu in each row has **Open** and **View configuration**, and **Rename** and **Delete** where you may use them.
 
 ### Add people to a team
 
@@ -156,7 +156,7 @@ Choose the remove button in the person's row on **Organization → Members**. Th
 
 What happens at once:
 
-- They lose access to every team. If they are still signed in, they see a page saying that they are not a member of any organization.
+- They lose access to every team. If they are still signed in and belong to no other organization, they see a page saying that they are not a member of any.
 - The teams they own pass to the new owner.
 - What they wrote in teams stays, with them as the author.
 - Their API keys and connected tools stop working. The keys are deleted, so restoring the person does not bring them back.
@@ -172,7 +172,9 @@ A removed person is listed on the **Removed** tab for 30 days, with the date in 
 | **Restore** | They are a member again with the role they had, and get their private workspace back. They are **not** put back into their former teams, and teams that changed owner keep the new one. Only an owner can restore a former owner. |
 | **Transfer workspace** | Their private workspace becomes a shared team with everything in it. You choose its name and its owner. The removed person has no access to it. If they are restored later, they start with a new, empty workspace. |
 
-Inviting them again works too. When they accept, they get their private workspace back, with the role and teams of the new invitation. If you transferred the workspace, use **Restore** instead: an invitation does not create a new one.
+Inviting them again works too. When they accept, they get their private workspace back, with the role and teams of the new invitation. If you transferred the workspace, they start with a new, empty one.
+
+If an instance admin [deleted the person's account](self-hosting/instance-admin.md#accounts-and-deleting-an-account), its private workspace is on hold in the same way (since v0.25.0). You can transfer it, but not restore the person.
 
 :::caution[After 30 days the data is gone for good]
 A daily job deletes the private workspaces whose 30 days have passed, with all their resources and attachments. If the person belongs to no other organization, their account is then retired as well, which can take until the next daily run: their name becomes "Deleted user", and their email address, sign-in methods and preferences are deleted. What they wrote in teams stays, shown as written by "Deleted user". Neither can be undone.
@@ -180,7 +182,7 @@ A daily job deletes the private workspaces whose 30 days have passed, with all t
 Transfer the workspace before the date if anyone still needs it. Instance admins' accounts are never retired.
 :::
 
-During the hold, signing in does not let a removed person back into the organization. Once their account is retired, their email address is free again: if the instance still lets that address in, they can create a new account, which joins the organization as a Member with an empty workspace. To keep someone out for good, remove their access at your identity provider, or limit who gets an account with the [access allowlist](self-hosting/authentication.md#restricting-who-can-sign-in-optional) or [invitation-only registration](self-hosting/password-sign-in.md#registration-mode).
+During the hold, signing in does not let a removed person back into the organization. Once their account is retired, their email address is free again: if the instance still lets that address in, they can create a new account. While the instance has only one organization, that account joins it as a Member with an empty workspace. With several, it needs an [invitation](self-hosting/organizations.md#sign-up-behaviour-with-more-than-one-organization). To keep someone out for good, remove their access at your identity provider, or limit who gets an account with the [access allowlist](self-hosting/authentication.md#restricting-who-can-sign-in-optional) or [invitation-only registration](self-hosting/password-sign-in.md#registration-mode).
 
 ### If you were removed
 
@@ -208,7 +210,7 @@ Each organization membership has its **own private workspace** and its **own def
 
 ### Notifications, API keys and connected tools
 
-- **Notifications and digests** are grouped per organization and sent through each organization's email provider. You receive no notifications from an organization you left or one that is suspended.
+- **Digests** come once per organization, through that organization's email provider. An email about a single notification uses the [team's provider](integrations/email-provider.md) if it has one. You receive no notifications from an organization you left or one that is suspended.
 - **API keys, MCP connections and CLI contexts** each belong to **one organization**. To work across two organizations from the terminal or an AI assistant, create a key or connect once per organization (in the CLI, logging in to a second organization creates a second context automatically). See [API Keys](integrations/api-keys.md#one-key-one-organization) and [MCP Server Integration](mcp-server.md#one-connection-one-organization).
 
 ## In the API
@@ -220,6 +222,7 @@ Each organization in `GET /api/v1/organizations` carries your `role` and a `perm
 | List, change and remove members | `/api/v1/organizations/{organization_id}/members` |
 | Restore a member, transfer their workspace | `.../members/{user_id}/restore` and `.../members/{user_id}/transfer-workspace` |
 | Invite, list, resend and revoke | `/api/v1/organizations/{organization_id}/invitations` |
+| List your teams in one organization | `GET /api/v1/teams?organization_id=...` |
 | List every shared team | `/api/v1/organizations/{organization_id}/teams` |
 | Add members to a team | `POST /api/v1/teams/{id}/members` |
 

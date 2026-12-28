@@ -99,7 +99,7 @@ With **one** organization, the instance's [registration mode](password-sign-in.m
 As soon as the instance has **two or more organizations**:
 
 - **Every new account needs a pending invitation** to a verified email address, regardless of whether the registration mode is set to **Open** or **Invitation only**. Nobody is placed in an organization automatically.
-- **Root admins stay exempt** from needing an invitation, and from v0.25.0 a root admin who signs in is automatically made owner of the default organization only while it is the only organization on the instance.
+- **Root admins stay exempt** from needing an invitation. Their new account joins no organization either, but they can open the admin portal without one. Since v0.25.0 a root admin who signs in becomes an owner of the default organization only while it is the only one.
 - **Accepting an invitation link** creates the account and its private workspace in the inviting organization. If joining fails, the account is not kept.
 - **First sign-in through a provider** (when the verified address has a pending invitation) creates the account in no organization and opens the pending-invitations page so the person accepts into the inviting organization.
 - **Accounts created by an instance admin** (`POST /api/v1/admin/users`) start in no organization, and naming teams in that request is refused.
@@ -111,14 +111,20 @@ To keep organizations isolated from one another and from the operator, the insta
 | Visible to an instance admin | Not visible to an instance admin |
 | --- | --- |
 | Organization names, slugs, status, owners, pending/expired owner invitations (without tokens) and aggregate counts (members, shared teams, projects, resources, storage bytes) | Member directories, team names, project names, or any prompt, blueprint, memory, artifact, feed or comment |
-| Exact account lookup by email (**Admin Portal → Accounts**, `POST /api/v1/admin/users/lookup`), returning account identity and the names of its active organizations only | Browsing or exporting instance-wide lists of users, teams or projects |
+| Exact account lookup by email (**Admin Portal → Accounts**, `POST /api/v1/admin/users/lookup`), returning the account, its status and sign-in methods, and the names of the organizations it is an active member of | Browsing or exporting instance-wide lists of users, teams or projects |
 | Instance-wide audit events (sign-ins, account changes, organization lifecycle, team moves, instance settings) | Organization and team audit logs (visible only to each organization's owners and admins) |
 | Per-organization affected member counts in the [access allowlist](authentication.md#restricting-who-can-sign-in-optional) preview when 2+ organizations exist | Individual member email addresses in the allowlist preview when 2+ organizations exist |
+
+:::note[Moving a team shows its members]
+A [team move](#move-a-team-to-another-organization), the dry run included, is the one exception: its report names the team, and lists the names and email addresses of its members. The instance admin needs the team's ID for it, which the organization provides. The report never shows the team's content.
+:::
+
+An instance admin who is also a member of an organization sees there what their role in that organization allows.
 
 Two safeguards apply to account-level actions an instance admin takes:
 
 - **Sign-in links (setup and reset links):** every link issued by an instance admin writes an audit event into **every active organization** the account belongs to, as well as the instance audit log. If the organization lookup fails, no link is issued.
-- **Deleting an account:** shared teams owned by the account are handed over to the longest-standing active owner (or admin) of each team's organization instead of blocking the delete, and each of the user's private workspaces is **frozen for 30 days** so the organization's owners or admins can transfer it to a shared team before the daily purge deletes it.
+- **Deleting an account:** shared teams owned by the account are handed over to the longest-standing active owner (or admin) of each team's organization. The delete is refused only if nobody can take them, or if the person is the only owner of an organization. Then nothing changes. Otherwise each of the user's private workspaces is **frozen for 30 days** so the organization's owners or admins can transfer it to a shared team before the daily purge deletes it.
 
 ## Related
 

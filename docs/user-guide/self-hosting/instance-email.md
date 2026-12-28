@@ -8,8 +8,11 @@ It carries:
 
 - [organization invitations](../organization-members-and-roles.md#invite-people)
   sent from the web app;
-- notifications and daily digests for every team that has not configured
-  [its own provider](../integrations/email-provider.md);
+- notifications for every team that has no
+  [provider of its own](../integrations/email-provider.md) and whose
+  organization has none either;
+- daily digests of every organization that has no
+  [provider of its own](../organization-settings.md#email-provider);
 - support requests from the contact form, always, whatever the team uses;
 - the account emails of [password sign-in](password-sign-in.md): setup links, password reset links and password-change notices.
 
