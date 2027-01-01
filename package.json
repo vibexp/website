@@ -14,8 +14,8 @@
     "check:links": "node scripts/check-links.mjs"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/starlight": "^0.41.10",
     "@shaharia-lab/site-kit": "^0.1.0",
     "astro": "^7.3.8"
